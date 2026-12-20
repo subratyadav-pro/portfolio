@@ -5,7 +5,9 @@ async function loadProjects(){
 try {
 const response = await fetch(import.meta.env.DEV ? '/api/projects' : './projects.json', {signal:AbortSignal.timeout(3000)})
 if (!response.ok) throw new Error('Project data unavailable')
-return await response.json()
+const data=await response.json()
+if(data.length<5)throw new Error('Outdated project list')
+return data
 } catch {
 return (await import('../backend/projects.json')).default
 }
@@ -21,9 +23,15 @@ document.querySelectorAll('[data-link]').forEach(a=>{
 $('#theme').onclick=()=>{let dark=document.documentElement.classList.toggle('dark');$('#theme').setAttribute('aria-pressed',dark);draw()};
 $('#menu').onclick=()=>$('#menu').setAttribute('aria-expanded',$('#nav').classList.toggle('open'));
 $('#nav').onclick=()=>{$('#nav').classList.remove('open');$('#menu').setAttribute('aria-expanded','false')};
-projects.forEach(([name,desc,stack,url],i)=>{
- $('#cards').insertAdjacentHTML('beforeend','<article><a class="cover" href="'+(url||'#'+name)+'"><b>'+name+'</b></a><h3>'+name+'</h3><p>'+desc+'</p><div class="tags">'+stack+'</div><div class="links"><a href="'+profile.github+'/'+name+'">GitHub <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a><a href="'+(url||'#'+name)+'">'+(url?'Live site <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>':'Live simulation →')+'</a></div></article>')
-});
+const displayName=name=>name==='AI-Image-Loop-Extension'?'AI Image Loop':name
+projects.forEach(([name,desc,stack,url])=>{
+ const repo=profile.github+'/'+name
+ const demo=['Gestura','PixelLab'].includes(name)
+ const target=url||(demo?'#'+name:repo)
+ const extra=url||demo?'<a href="'+target+'">'+(demo?'Live simulation →':'Live site ↗')+'</a>':''
+ $('#cards').insertAdjacentHTML('beforeend','<article><a class="cover" href="'+target+'"><b>'+displayName(name)+'</b></a><h3>'+displayName(name)+'</h3><p>'+desc+'</p><div class="tags">'+stack+'</div><div class="links"><a href="'+repo+'">GitHub ↗</a>'+extra+'</div></article>')
+})
+$('#cards').append($('#proposal'))
 function demoRoute(){
  const pinch=location.hash==='#Gestura';
  if(!pinch && location.hash!=='#PixelLab')return;
@@ -45,14 +53,14 @@ $('#demo').onclose=()=>{if(!$('#demo').open&&/^#(PixelLab|Gestura)$/.test(locati
 
 
 const canvas=$('#planet')
-let angle=.31,tilt=-.34,drag,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,visible=true
+let angle=.31,tilt=-.77,drag,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,visible=true
 // GitHub diskUsage snapshot (KB). Compress the range for touch screens.
-const sizes={BriefReady:1788,Gestura:14830,PixelLab:58}
+const sizes={BriefReady:1788,Gestura:14830,PixelLab:58,FriendPulse:22426,"AI-Image-Loop-Extension":52}
 const maxSize=Math.max(...Object.values(sizes))
 const orbit=projects.map(([name],i)=>{
  const size=sizes[name]
  const radius=.055+.145*Math.cbrt(size/maxSize)
- const color=['#89dcff','#ffb198','#c8adff'][i]
+ const color=['#89dcff','#ffb198','#c8adff','#70ffcc','#ffe694'][i]
  const link=document.createElement('a')
  link.className='moon'
  link.href=profile.github+'/'+name
@@ -60,35 +68,41 @@ const orbit=projects.map(([name],i)=>{
  link.rel='noopener'
  link.title=name+' · '+size.toLocaleString('en-US')+' KB on GitHub'
  link.setAttribute('aria-label',link.title)
- link.innerHTML='<span>'+name+' ↗</span>'
+ link.innerHTML='<span>'+displayName(name)+' ↗</span>'
  link.style.setProperty('--moon',color)
- canvas.after(link)
+ canvas.parentElement.insertBefore(link,$("#spin"))
  return {radius,color,link}
 })
 let render3D,ctx
 function draw(){
+ tilt=Math.max(-.86,Math.min(-.73,tilt))
+ const roll=.39+.055*Math.sin(angle)
+ const track=1.84
  orbit.forEach((moon,i)=>{
    const a=angle*.45+.23+i*2*Math.PI/orbit.length
-   moon.x=1.72*Math.cos(a)
-   moon.y=1.42*Math.sin(a)
+   moon.u=track*Math.cos(a)
+   moon.v=track*Math.sin(a)
+   const projected=-moon.v*Math.sin(tilt)
+   moon.x=moon.u*Math.cos(roll)-projected*Math.sin(roll)
+   moon.y=moon.u*Math.sin(roll)+projected*Math.cos(roll)
    const {link,x,y,radius}=moon
    link.style.left=(50+x/4.24*100)+'%'
-   link.style.top=(50-y*1.12/4.24*100)+'%'
+   link.style.top=(50-y*canvas.width/canvas.height/4.24*100)+'%'
    link.style.setProperty('--r',radius*canvas.clientWidth/4.24+'px')
    link.classList.toggle('west',x<0)
  })
- if(render3D)return render3D(angle,tilt)
+ if(render3D)return render3D(angle,tilt,roll)
  if(!ctx)return
  const w=canvas.width,h=canvas.height,r=w/4.24
  ctx.clearRect(0,0,w,h)
  ctx.save()
  ctx.translate(w/2,h/2)
- ctx.rotate(-.39)
+ ctx.rotate(-roll)
  function ring(start){
   ctx.strokeStyle='#b2a0ffac'
   ctx.lineWidth=.31*r
   ctx.beginPath()
-  ctx.ellipse(0,0,1.61*r,Math.abs(Math.sin(tilt))*1.61*r,0,start,start+Math.PI)
+  ctx.ellipse(0,0,track*r,Math.abs(Math.sin(tilt))*track*r,0,start,start+Math.PI)
   ctx.stroke()
  }
  ring(Math.PI)

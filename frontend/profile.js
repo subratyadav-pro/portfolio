@@ -37,6 +37,16 @@ function draw(){
  ctx.save()
  ctx.translate(360,360)
  ctx.rotate(-.38)
+ ctx.save()
+ for(let i=0;i<3;i++){
+  ctx.rotate(.35)
+  ctx.strokeStyle=["#f2baff","#96ddff","#ab86ff"][i]
+  ctx.lineWidth=2
+  ctx.beginPath();ctx.ellipse(0,0,340,90,0,PI,2*PI);ctx.stroke()
+  const a=(rotation*2+i)%(2*PI)
+  if(a>PI){ctx.fillStyle="white";ctx.beginPath();ctx.arc(340*cos(a),90*sin(a),6,0,2*PI);ctx.fill()}
+ }
+ ctx.restore()
  const grad=ctx.createRadialGradient(-120,-140,5,0,0,265)
  grad.addColorStop(0,'#8666ec')
  grad.addColorStop(.65,'#36217e')
@@ -57,7 +67,8 @@ function draw(){
   ctx.strokeStyle=['#f2baff','#96ddff','#ab86ff'][i]
   ctx.lineWidth=2
   ctx.beginPath();ctx.ellipse(0,0,340,90,0,0,PI);ctx.stroke()
-  const a=(rotation*2+i)%PI
+  const a=(rotation*2+i)%(2*PI)
+  if(a>PI)continue
   ctx.fillStyle='white';ctx.beginPath();ctx.arc(340*cos(a),90*sin(a),6,0,PI*2);ctx.fill()
  }
  ctx.restore()
@@ -70,3 +81,4 @@ function sync(){
 button.onclick=()=>{running=!running;sync()}
 new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()}).observe(globe)
 draw()
+

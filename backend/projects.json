@@ -14,5 +14,15 @@
     "PixelLab",
     "Explores how image filters work by applying small matrices to pixels with NumPy.",
     "Python · NumPy · OpenCV"
+  ],
+  [
+    "FriendPulse",
+    "Shares live locations on a map so friends can check in, set safe zones and send SOS alerts.",
+    "GPS · Geofencing · OpenStreetMap"
+  ],
+  [
+    "AI-Image-Loop-Extension",
+    "Queues image prompts for ChatGPT and Gemini in Chrome, then downloads the generated images in sequence.",
+    "Chrome extension · ChatGPT · Gemini"
   ]
 ]

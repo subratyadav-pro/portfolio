@@ -78,21 +78,21 @@ export function setup(canvas,orbit){
   scene.add(light,new AmbientLight(0x9988ff,.28))
   const moons=orbit.map(({radius:r,color},i)=>{
     const m=new Mesh(new SphereGeometry(r,36,24),new MeshStandardMaterial({color}))
-    scene.add(m)
+    system.add(m)
     return m
   })
   canvas.dataset.renderer='webgl'
-  return (angle,tilt)=>{
+  return (angle,tilt,roll)=>{
     const {width:w,height:h}=canvas
     renderer.setViewport(0,0,w,h)
     const v=2.12*h/w
     Object.assign(camera,{left:-2.12,right:2.12,top:v,bottom:-v})
     camera.updateProjectionMatrix()
-    system.rotation.set(-tilt,.0,.39+.055*Math.sin(angle),'ZXY')
+    system.rotation.set(-tilt,0,roll,'ZXY')
     globe.rotation.y=angle
     moons.forEach((m,i)=>{
-      const {x,y}=orbit[i]
-      m.position.set(x,y,2.2)
+      const {u,v}=orbit[i]
+      m.position.set(u,0,-v)
     })
     renderer.render(scene,camera)
   }

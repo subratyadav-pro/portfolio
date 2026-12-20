@@ -107,3 +107,22 @@ article:nth-child(2) .cover{background:#17132d}
 .journey,.connect,.tools{display:block}.stops{margin-bottom:22px}.world{margin-top:32px}
 .moon span{font-size:10px;padding:3px 5px}.art{margin-bottom:22px}#spin{font-size:9px}
 }
+#cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 22px}
+#cards .cover{width:100%}
+#cards article:nth-child(4) .cover{background:#092e31;color:#97ffda}
+#cards article:nth-child(4) .cover:before{background:repeating-radial-gradient(circle,#7effd56a 0 1px,transparent 2px 22px),conic-gradient(transparent 65%,#57fbd44a,transparent 88%);width:115%;aspect-ratio:1;box-shadow:none}
+#cards article:nth-child(5) .cover{background:linear-gradient(130deg,#ffeeae,#f49a89);color:#611d27}
+#cards article:nth-child(5) .cover:before{background:transparent;border:2px solid #fff9;box-shadow:12px 12px #fff3,24px 24px #fff3;transform:rotate(-22deg)}
+#proposal .cover{background:#20184a;color:#e7dfff}
+#proposal .cover:before{width:100%;aspect-ratio:2;background:repeating-linear-gradient(90deg,#ad86ff 0 3px,transparent 3px 8px);mask-image:radial-gradient(ellipse,black,transparent 70%);box-shadow:none;transform:none}
+#roadmap h4{color:var(--blue);margin:18px 0 4px}
+#roadmap ol{margin:0;padding-left:26px;color:var(--muted)}
+#planet:focus:not(:focus-visible){outline:none}
+.moon span{bottom:calc(50% + var(--r) + 5px);right:30%;pointer-events:auto}
+.moon.west span{left:30%}
+.moon{transition:none}
+.moon:hover,.moon:focus-visible{z-index:3}
+#spin{bottom:-20px}
+@media(max-width:950px){#cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){#cards{grid-template-columns:1fr}}
+@media(max-width:480px),(min-width:761px) and (max-width:1000px){.moon span{font-size:10px;bottom:calc(50% + var(--r) + 1px);padding:2px 4px}}

@@ -18,7 +18,20 @@
 <a data-link="email" aria-label="Email"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg></a></div></div></div>
 <div class="art isolate"><canvas class="focus-visible:outline-2 focus-visible:outline-blue-500 rounded-2xl" id="planet" aria-label="Interactive ringed planet. Drag to rotate or use the arrow keys." tabindex="0"></canvas>
 <button class="caption mono rounded-full px-3 hover:bg-blue-500/10" id="spin">Ⅱ &nbsp; Drag to rotate</button></div></section>
-<section id="projects"><div class="heading"><h2>Selected projects<em>.</em></h2><small>01 — 03</small></div><div class="grid grid-cols-1 gap-5 md:grid-cols-3" id="cards"></div></section>
+<section id="projects"><div class="heading"><h2>Selected projects<em>.</em></h2><small>05 repositories · 01 proposal</small></div><div class="grid grid-cols-1 gap-5 md:grid-cols-3" id="cards"></div>
+<article id="proposal">
+<button class="cover" onclick="document.getElementById('roadmap').showModal()"><b>Neural TTS</b></button>
+<h3>AI speech synthesis</h3><p>My proposed path from analysing sound waves to building a neural model that reads text aloud.</p>
+<div class="tags">Proposed · 10 projects in 3 phases</div>
+<div class="links"><button onclick="document.getElementById('roadmap').showModal()">View roadmap →</button></div>
+</article>
+<dialog id="roadmap" aria-labelledby="plan-title">
+<button aria-label="Close roadmap" onclick="this.parentElement.close()">×</button>
+<small>Proposed projects</small><h3 id="plan-title">Building a text-to-speech model</h3>
+<h4>01 · Signal processing</h4><ol><li>SoundLab — generate and filter audio</li><li>Image processing — explore convolution</li><li>Speech analysis — measure pitch and energy</li><li>Synthesise vowels using formants</li></ol>
+<h4>02 · Machine learning</h4><ol start="5"><li>Build a neural network in NumPy</li><li>Recognise spoken commands</li><li>Remove noise from audio</li></ol>
+<h4>03 · Speech generation</h4><ol start="8"><li>Predict a spectrogram from text</li><li>Convert spectrograms to audio with a vocoder</li><li>Combine and evaluate the neural TTS model</li></ol>
+</dialog></section>
 <section id="about">
 <div class="mono kicker">About me</div>
 <h2>Beyond the code<em>.</em></h2>
