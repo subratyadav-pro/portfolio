@@ -78,11 +78,23 @@ export function setup(canvas,orbit){
   const light=new DirectionalLight(0xffeaff,3.6)
   light.position.set(-4,5,2)
   scene.add(light,new AmbientLight(0x9988ff,.28))
-  const moons=orbit.map(({radius:r,color},i)=>{
-    const m=new Mesh(new SphereGeometry(r,36,24),new MeshStandardMaterial({color}))
-    system.add(m)
-    return m
-  })
+  const moons=[]
+  const sphere=new SphereGeometry(1,36,24)
+  function syncMoons(){
+    while(moons.length>orbit.length){
+      const m=moons.pop()
+      system.remove(m)
+      m.material.dispose()
+    }
+    orbit.forEach(({radius,color},i)=>{
+      if(!moons[i]){
+        moons[i]=new Mesh(sphere,new MeshStandardMaterial())
+        system.add(moons[i])
+      }
+      moons[i].scale.setScalar(radius)
+      moons[i].material.color.set(color)
+    })
+  }
   canvas.dataset.renderer='webgl'
   return (angle,tilt,roll,yaw)=>{
     const {width:w,height:h}=canvas
@@ -93,6 +105,7 @@ export function setup(canvas,orbit){
     swivel.rotation.y=yaw
     system.rotation.set(-tilt,0,roll,'ZXY')
     globe.rotation.y=angle
+    syncMoons()
     moons.forEach((m,i)=>{
       const {u,v}=orbit[i]
       m.position.set(u,0,-v)

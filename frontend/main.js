@@ -1,3 +1,4 @@
+import {publicProjects} from './github.js'
 ﻿
 // Edit these contact details before publishing.
 const profile={github:"https://github.com/subratyadav-pro",linkedin:"https://www.linkedin.com/in/subrat-yadav-33223a379/",email:"subratyadav92@gmail.com"};
@@ -12,7 +13,7 @@ return data
 return (await import('../backend/projects.json')).default
 }
 }
-const projects = await loadProjects()
+const curated = await loadProjects()
 const $=s=>document.querySelector(s);
 function show(html){$('#content').innerHTML=html;$('#demo').showModal()}
 document.querySelectorAll('[data-link]').forEach(a=>{
@@ -24,13 +25,30 @@ $('#theme').onclick=()=>{let dark=document.documentElement.classList.toggle('dar
 $('#menu').onclick=()=>$('#menu').setAttribute('aria-expanded',$('#nav').classList.toggle('open'));
 $('#nav').onclick=()=>{$('#nav').classList.remove('open');$('#menu').setAttribute('aria-expanded','false')};
 const displayName=name=>name==='AI-Image-Loop-Extension'?'AI Image Loop':name
-projects.forEach(([name,desc,stack,url])=>{
- const repo=profile.github+'/'+name
- const demo=['Gestura','PixelLab'].includes(name)
- const target=url||(demo?'#'+name:repo)
- const extra=url||demo?'<a href="'+target+'">'+(demo?'Live simulation →':'Live site ↗')+'</a>':''
- $('#cards').insertAdjacentHTML('beforeend','<article><a class="cover" href="'+target+'"><b>'+displayName(name)+'</b></a><h3>'+displayName(name)+'</h3><p>'+desc+'</p><div class="tags">'+stack+'</div><div class="links"><a href="'+repo+'">GitHub ↗</a>'+extra+'</div></article>')
-})
+function renderCards(projects){
+ $('#cards').replaceChildren()
+ $('#projects small').textContent=String(projects.length).padStart(2,'0')+' repositories'
+ projects.forEach(([name,desc,stack,url])=>{
+   const repo=profile.github+'/'+name
+   const demo=['Gestura','PixelLab'].includes(name)
+   const card=document.createElement('article')
+   card.innerHTML='<a class="cover"><b></b></a><h3></h3><p></p><div class="tags"></div><div class="links"><a>GitHub ↗</a></div>'
+   card.querySelector('.cover').href=url||(demo?'#'+name:repo)
+   card.querySelector('b').textContent=displayName(name)
+   card.querySelector('h3').textContent=displayName(name)
+   card.querySelector('p').textContent=desc
+   card.querySelector('.tags').textContent=stack
+   card.querySelector('.links a').href=repo
+   if(url||demo){
+     const extra=document.createElement('a')
+     extra.href=url||'#'+name
+     extra.textContent=url?'Live site ↗':'Live simulation →'
+     card.querySelector('.links').append(extra)
+   }
+   $('#cards').append(card)
+ })
+ bindTilt()
+}
 
 function demoRoute(){
  const pinch=location.hash==='#Gestura';
@@ -56,11 +74,17 @@ const canvas=$('#planet')
 let angle=.31,tilt=-.77,drag,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,visible=true
 // GitHub diskUsage snapshot (KB). Compress the range for touch screens.
 const sizes={BriefReady:1788,Gestura:14830,PixelLab:58,FriendPulse:22426,"AI-Image-Loop-Extension":52}
-const maxSize=Math.max(...Object.values(sizes))
-const orbit=projects.map(([name],i)=>{
- const size=sizes[name]
+const orbit=[]
+function applyProjects(projects){
+ renderCards(projects)
+ for(const moon of orbit)moon.link.remove()
+ orbit.length=0
+ canvas.parentElement.classList.toggle("crowded",projects.length>7)
+ const maxSize=Math.max(1,...projects.map(row=>row[4]??sizes[row[0]]??0))
+projects.forEach(([name,,,,kb],i)=>{
+ const size=kb??sizes[name]??0
  const radius=.055+.145*Math.cbrt(size/maxSize)
- const color=['#89dcff','#ffb198','#c8adff','#70ffcc','#ffe694'][i]
+ const color=['#89dcff','#ffb198','#c8adff','#70ffcc','#ffe694','#ff96db','#99d7ff'][i%7]
  const link=document.createElement('a')
  link.className='moon'
  link.href=profile.github+'/'+name
@@ -68,11 +92,15 @@ const orbit=projects.map(([name],i)=>{
  link.rel='noopener'
  link.title=name+' · '+size.toLocaleString('en-US')+' KB on GitHub'
  link.setAttribute('aria-label',link.title)
- link.innerHTML='<span>'+displayName(name)+' ↗</span>'
+ const tag=document.createElement('span')
+ tag.textContent=displayName(name)+' ↗'
+ link.append(tag)
  link.style.setProperty('--moon',color)
  canvas.parentElement.insertBefore(link,$("#spin"))
- return {radius,color,link}
+ orbit.push({radius,color,link})
 })
+}
+applyProjects(curated)
 let render3D,ctx,yaw=0
 function draw(){
 
@@ -147,6 +175,7 @@ canvas.onlostpointercapture=()=>drag=null;
 canvas.onkeydown=e=>{if(e.key.startsWith('Arrow')){e.preventDefault();yaw+=e.key==='ArrowRight'?.12:e.key==='ArrowLeft'?-.12:0;tilt+=e.key==='ArrowUp'?.12:e.key==='ArrowDown'?-.12:0;draw()}};
 let last=0;function animate(t){if(t-last>50){if(playing&&visible&&!drag&&!document.querySelector('.moon:focus-visible')&&!$('#demo').open){angle+=.024;draw()}last=t}requestAnimationFrame(animate)}requestAnimationFrame(animate)
 
+function bindTilt(){
 if(matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches){
  for(const cover of document.querySelectorAll('.cover')){
   cover.onpointermove=e=>{
@@ -158,3 +187,33 @@ if(matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matche
  }
 }
 
+
+}
+let previous='',busy=false
+async function refresh(){
+ if(busy||document.hidden)return
+ busy=true
+ try{
+   const list=await publicProjects(curated)
+   const signature=JSON.stringify(list)
+   if(signature!==previous){
+     applyProjects(list)
+     draw()
+     previous=signature
+     try{localStorage.setItem('portfolio-public-v1',JSON.stringify({time:Date.now(),list}))}catch{}
+   }
+ }catch(error){
+   console.warn('GitHub unavailable. Keeping the last project list.',error)
+ }finally{busy=false}
+}
+try{
+ const cache=JSON.parse(localStorage.getItem('portfolio-public-v1'))
+ if(cache && Date.now()-cache.time<86400000 && cache.list.every(([name,,,url])=>/^[a-z0-9_.-]+$/i.test(name)&&(!url||/^https?:\/\//i.test(url)))){
+   applyProjects(cache.list)
+   previous=JSON.stringify(cache.list)
+   draw()
+ }
+}catch{}
+refresh()
+setInterval(refresh,600000)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})

@@ -16,6 +16,14 @@ Edit contact links in frontend/main.js and project entries in backend/projects.j
 
 ## Workspace layout
 
+### Automatic repository updates
+
+The browser checks the public GitHub API for subratyadav-pro on load, when the tab becomes visible and every ten minutes while visible. The five featured projects keep their curated descriptions and demos. New public repositories get a card and a moon sized by disk usage. Set the repository description, topics and Website field on GitHub to populate the card and live link. Existing unfeatured repositories are listed in frontend/github.js. No access token is required.
+
+If GitHub is unavailable or rate limited, the last successful list can be reused for up to a day. The five featured entries are bundled for offline fallback. The site must be running this branch for automatic updates to appear.
+
+### Local commands
+
 - `frontend/` contains Vite, Tailwind CSS, Three.js and the portfolio UI.
 - `backend/` contains the Node.js HTTP API and project data.
 - `npm run dev` starts both from the repository root. The frontend at http://localhost:5173 proxies /api to http://127.0.0.1:3001.
