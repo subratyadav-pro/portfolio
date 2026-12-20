@@ -26,6 +26,22 @@ document.querySelectorAll('[data-link]').forEach(a=>{
 $('#menu').onclick=()=>$('#menu').setAttribute('aria-expanded',$('#nav').classList.toggle('open'));
 $('#nav').onclick=()=>{$('#nav').classList.remove('open');$('#menu').setAttribute('aria-expanded','false')};
 const displayName=name=>name==='AI-Image-Loop-Extension'?'AI Image Loop':name
+const photos=import.meta.glob('./covers/*.jpg',{eager:true,import:'default'})
+const projectPhotos=new Map(Object.entries({
+ BriefReady:'brief',Gestura:'hand',PixelLab:'pixel',FriendPulse:'map',
+ 'AI-Image-Loop-Extension':'image',SoundLab:'audio'
+}))
+function coverPhoto(name,description,stack){
+ const keywords=(name+' '+description+' '+stack).toLowerCase()
+ const categories=[
+  [/speech|tts|voice/,'speech'],[/audio|music|sound|signal/,'audio'],
+  [/geolocation|mapbox|gps|location|travel/,'map'],[/robot|gesture|mediapipe/,'gesture'],
+  [/camera|opencv|photography|pixel/,'pixel'],[/image|graphics|generative/,'image'],
+  [/document|planner|brief|task/,'brief']
+ ]
+ const key=projectPhotos.get(name)??categories.find(([pattern])=>pattern.test(keywords))?.[1]??'code'
+ return photos['./covers/'+key+'.jpg']
+}
 function renderCards(projects){
  $('#cards').replaceChildren()
  $('#projects small').textContent=String(projects.length).padStart(2,'0')+' repositories'
@@ -33,9 +49,11 @@ function renderCards(projects){
    const repo=profile.github+'/'+name
    const demo=['Gestura','PixelLab'].includes(name)
    const card=document.createElement('article')
-   card.innerHTML='<a class="cover"><b></b></a><h3></h3><p></p><div class="tags"></div><div class="links"><a>GitHub ↗</a></div>'
+   card.innerHTML='<a class="cover"><img width="900" height="600" loading="lazy" decoding="async"></a><h3></h3><p></p><div class="tags"></div><div class="links"><a>GitHub ↗</a></div>'
    card.querySelector('.cover').href=url||(demo?'#'+name:repo)
-   card.querySelector('b').textContent=displayName(name)
+   const photo=card.querySelector('img')
+   photo.src=coverPhoto(name,desc,stack)
+   photo.alt='Open '+displayName(name)+(demo?' simulation':url?' website':' on GitHub')
    card.querySelector('h3').textContent=displayName(name)
    card.querySelector('p').textContent=desc
    card.querySelector('.tags').textContent=stack

@@ -34,6 +34,8 @@ If GitHub is unavailable or rate limited, the last successful list can be reused
 
 ### Theme previews
 
-Choose Cosmos, Daylight, Aurora, Ember or Lagoon in the header. On phones, tap the two-tone circle beside the menu. The selection is remembered in the current browser when local storage is available.
+Choose Cosmos, Daylight, Aurora, Ember, Lagoon, Midnight, Sakura, Dune or Graphite in the header. On phones, tap the two-tone circle beside the menu. The selection is remembered in the current browser when local storage is available.
+
+Project covers use local images selected by repository name or keywords in frontend/main.js. Photos are illustrative. Sources include [Pexels](https://www.pexels.com/photo/8439093/) and Unsplash ([brief](https://images.unsplash.com/photo-1450101499163-c8848c66ca85), [gesture](https://images.unsplash.com/photo-1485827404703-89b55fcc595e), [pixel](https://images.unsplash.com/photo-1542038784456-1ea8e935640e), [map](https://images.unsplash.com/photo-1524661135-423995f22d0b), [image](https://images.unsplash.com/photo-1634017839464-5c339ebe3cb4), [audio](https://images.unsplash.com/photo-1598488035139-bdbb2231ce04), [code](https://images.unsplash.com/photo-1461749280684-dccba630e2f6), [speech](https://images.unsplash.com/photo-1478737270239-2f02b77fc618)).
 
 [Mobile Aurora preview](aurora.png) · [Desktop Ember preview](ember.png)

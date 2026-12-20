@@ -4,7 +4,7 @@ const select=document.querySelector('#theme')
 const root=document.documentElement
 function applyTheme(){
   const choice=select.value
-  const dark=!['daylight','lagoon'].includes(choice)
+  const dark=!['daylight','lagoon','sakura','dune'].includes(choice)
   root.dataset.theme=choice
   root.classList.toggle('dark',dark)
   root.style.colorScheme=dark?'dark':'light'
