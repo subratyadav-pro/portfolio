@@ -31,7 +31,7 @@ void main(){
   gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
 }`
 
-export function setup(canvas){
+export function setup(canvas,orbit){
   const renderer=new WebGLRenderer({canvas,alpha:true,antialias:true})
   const scene=new Scene(), system=new Group()
   scene.add(system)
@@ -76,8 +76,8 @@ export function setup(canvas){
   const light=new DirectionalLight(0xffeaff,3.6)
   light.position.set(-4,5,2)
   scene.add(light,new AmbientLight(0x9988ff,.28))
-  const moons=[.135,.078,.048].map((r,i)=>{
-    const m=new Mesh(new SphereGeometry(r,36,24),new MeshStandardMaterial({color:[0xffbda9,0xadaaff,0xffffff][i]}))
+  const moons=orbit.map(({radius:r,color},i)=>{
+    const m=new Mesh(new SphereGeometry(r,36,24),new MeshStandardMaterial({color}))
     scene.add(m)
     return m
   })
@@ -91,8 +91,8 @@ export function setup(canvas){
     system.rotation.set(-tilt,.0,.39+.055*Math.sin(angle),'ZXY')
     globe.rotation.y=angle
     moons.forEach((m,i)=>{
-      const a=angle*(i+1)*.46+[2.33,5.31,.18][i]
-      m.position.set(1.81*Math.cos(a),1.46*Math.sin(a),2.1*Math.sin(a+.8))
+      const {x,y}=orbit[i]
+      m.position.set(x,y,2.2)
     })
     renderer.render(scene,camera)
   }

@@ -19,12 +19,37 @@
 <div class="art isolate"><canvas class="focus-visible:outline-2 focus-visible:outline-blue-500 rounded-2xl" id="planet" aria-label="Interactive ringed planet. Drag to rotate or use the arrow keys." tabindex="0"></canvas>
 <button class="caption mono rounded-full px-3 hover:bg-blue-500/10" id="spin">Ⅱ &nbsp; Drag to rotate</button></div></section>
 <section id="projects"><div class="heading"><h2>Selected projects<em>.</em></h2><small>01 — 03</small></div><div class="grid grid-cols-1 gap-5 md:grid-cols-3" id="cards"></div></section>
-<section class="split" id="about"><h2>About me<em>.</em></h2><div><p>I’m a computer science student in Chennai. I like working on problems I can see around me, from helping students borrow things on campus to controlling a mouse with a hand gesture.</p></div></section><section class="split" id="education"><h2>Education<em>.</em></h2><div><p>B.Tech in Computer Science and Engineering<br>SRM Institute of Science and Technology, Kattankulathur</p></div></section>
-<section class="split" id="skills"><h2>Technical skills<em>.</em></h2><div><h3>Languages</h3><p>Python, JavaScript, C, C++, Java and SQL</p><h3>Web development</h3><p>React, Django, FastAPI, Tailwind CSS and PostgreSQL</p><h3>Computer vision &amp; tools</h3><p>OpenCV, MediaPipe, NumPy, Git and Supabase</p></div></section>
-<section class="split" id="experience"><h2>Experience<em>.</em></h2><div><h3>Team lead · CampusHub</h3><p>I led a student team building a marketplace for SRM KTR. We worked on buying and borrowing items, lost and found reports, and chat between students.</p></div></section><section class="split" id="achievements"><h2>Achievements &amp; certifications<em>.</em></h2><div><h3>BriefReady · Hackathon</h3><p>For a hackathon, I helped build and deploy BriefReady. Our team tested how the app handles unclear deadlines and conflicting requests before turning them into a project brief.</p></div></section></main>
-<footer id="contact"><h2>Let’s talk<em>.</em></h2><div class="flex"><a class="pill" data-link="email">Email me <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a><a data-link="linkedin">LinkedIn <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a><a data-link="github">GitHub <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div><div class="foot"><span>© 2026 Subrat Yadav</span><a href="#top">Back to top ↑</a></div></footer>
+<section id="about">
+<div class="mono kicker">About me</div>
+<h2>Beyond the code<em>.</em></h2>
+<p class="story">I study computer science in Chennai. Two questions got me building my favourite projects. Could students borrow things from each other on campus? Could a pinch of my fingers replace a mouse click?</p>
+<div class="journey">
+<div class="stops" aria-label="Background">
+<a href="#education" id="education"><small>01</small> Education</a>
+<a href="#experience" id="experience"><small>02</small> Experience</a>
+<a href="#achievements" id="achievements"><small>03</small> Achievements</a>
+</div>
+<div class="detail" aria-live="polite">
+<div data-stop="education"><small>SRM Institute of Science and Technology</small><h3>B.Tech in Computer Science and Engineering</h3><p>Kattankulathur campus · Chennai</p></div>
+<div data-stop="experience" hidden><small>Student leadership</small><h3>Team lead at CampusHub</h3><p>I led a team building a marketplace for SRM students to buy and borrow items, report lost belongings and chat with each other.</p></div>
+<div data-stop="achievements" hidden><small>Achievements &amp; certifications</small><h3>BriefReady hackathon build</h3><p>I helped build and deploy BriefReady. We tested how it handled unclear deadlines and conflicting requests before writing a project brief.</p><a href="https://briefready-flax-phi.vercel.app/">Explore BriefReady ↗</a></div>
+</div></div>
+<div id="skills"><h3>Technical skills<em>.</em></h3>
+<div class="tools"><div><h4>Languages</h4><span>Python</span><span>JavaScript</span><span>C</span><span>C++</span><span>Java</span><span>SQL</span></div><div><h4>Web development</h4><span>React</span><span>Django</span><span>FastAPI</span><span>Tailwind CSS</span><span>PostgreSQL</span></div><div><h4>Vision & tools</h4><span>OpenCV</span><span>MediaPipe</span><span>NumPy</span><span>Git</span><span>Supabase</span></div></div></div>
+</section></main>
+<footer id="contact">
+<div class="connect">
+<form id="letter">
+<div class="mono kicker">Get in touch</div><h2>Let’s talk<em>.</em></h2>
+<label>Your name<input name="sender" required maxlength="80" autocomplete="name" placeholder="Name"></label>
+<label>Your email<input type="email" name="reply" required autocomplete="email" placeholder="you@example.com"></label>
+<label>Message<textarea name="note" rows="4" required maxlength="1000" placeholder="What are you working on?"></textarea></label>
+<button class="pill">Open email draft ↗</button>
+</form>
+<div class="world"><canvas id="globe" width="720" height="720" aria-label="A rotating globe of luminous dots"></canvas><button id="motion" class="mono">Pause globe</button></div>
+</div><div class="flex"><a class="pill" data-link="email">Email me <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a><a data-link="linkedin">LinkedIn <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a><a data-link="github">GitHub <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div><div class="foot"><span>© 2026 Subrat Yadav</span><a href="#top">Back to top ↑</a></div></footer>
 </div><dialog id="demo" aria-label="Project demo"><button aria-label="Close" onclick="this.parentElement.close()">×</button><div id="content"></div></dialog>
-<script type="module" src="./main.js"></script></body></html>
+<script type="module" src="./main.js"></script><script type="module" src="./profile.js"></script></body></html>
 
 
 

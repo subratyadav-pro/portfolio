@@ -1,9 +1,16 @@
-
+﻿
 // Edit these contact details before publishing.
 const profile={github:"https://github.com/subratyadav-pro",linkedin:"https://www.linkedin.com/in/subrat-yadav-33223a379/",email:"subratyadav92@gmail.com"};
-const response = await fetch(import.meta.env.DEV ? '/api/projects' : './projects.json')
+async function loadProjects(){
+try {
+const response = await fetch(import.meta.env.DEV ? '/api/projects' : './projects.json', {signal:AbortSignal.timeout(3000)})
 if (!response.ok) throw new Error('Project data unavailable')
-const projects = await response.json()
+return await response.json()
+} catch {
+return (await import('../backend/projects.json')).default
+}
+}
+const projects = await loadProjects()
 const $=s=>document.querySelector(s);
 function show(html){$('#content').innerHTML=html;$('#demo').showModal()}
 document.querySelectorAll('[data-link]').forEach(a=>{
@@ -21,7 +28,7 @@ function demoRoute(){
  const pinch=location.hash==='#Gestura';
  if(!pinch && location.hash!=='#PixelLab')return;
  show('<h3>'+(pinch?'Gestura':'PixelLab')+' · simulation</h3><p>'+(pinch?'Bring the fingertips together using the slider to trigger a click.':'Move the slider to blend each pixel with its eight neighbours.')+'</p><div id="pixels"></div><label>'+(pinch?'Fingertip distance':'Blur strength')+'<input type="range" value="'+(pinch?70:0)+'"></label><output></output>');
- const slider=$('input'),box=$('#pixels');
+ const slider=$('#demo input'),box=$('#pixels');
  slider.oninput=()=>{
  let v=+slider.value;
  if(pinch){box.style.display='flex';box.style.justifyContent='center';box.style.gap=v*1.3+'px';box.innerHTML='<span style="background:var(--blue);width:32px;height:32px;border-radius:50%"></span><span style="background:var(--blue);width:32px;height:32px;border-radius:50%"></span>';box.style.fontSize='30px';$('output').textContent=v<15?'Pinch detected · Click':'Waiting for pinch';return}
@@ -39,8 +46,37 @@ $('#demo').onclose=()=>{if(!$('#demo').open&&/^#(PixelLab|Gestura)$/.test(locati
 
 const canvas=$('#planet')
 let angle=.31,tilt=-.34,drag,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,visible=true
+// GitHub diskUsage snapshot (KB). Compress the range for touch screens.
+const sizes={BriefReady:1788,Gestura:14830,PixelLab:58}
+const maxSize=Math.max(...Object.values(sizes))
+const orbit=projects.map(([name],i)=>{
+ const size=sizes[name]
+ const radius=.055+.145*Math.cbrt(size/maxSize)
+ const color=['#89dcff','#ffb198','#c8adff'][i]
+ const link=document.createElement('a')
+ link.className='moon'
+ link.href=profile.github+'/'+name
+ link.target='_blank'
+ link.rel='noopener'
+ link.title=name+' · '+size.toLocaleString('en-US')+' KB on GitHub'
+ link.setAttribute('aria-label',link.title)
+ link.innerHTML='<span>'+name+' ↗</span>'
+ link.style.setProperty('--moon',color)
+ canvas.after(link)
+ return {radius,color,link}
+})
 let render3D,ctx
 function draw(){
+ orbit.forEach((moon,i)=>{
+   const a=angle*.45+.23+i*2*Math.PI/orbit.length
+   moon.x=1.72*Math.cos(a)
+   moon.y=1.42*Math.sin(a)
+   const {link,x,y,radius}=moon
+   link.style.left=(50+x/4.24*100)+'%'
+   link.style.top=(50-y*1.12/4.24*100)+'%'
+   link.style.setProperty('--r',radius*canvas.clientWidth/4.24+'px')
+   link.classList.toggle('west',x<0)
+ })
  if(render3D)return render3D(angle,tilt)
  if(!ctx)return
  const w=canvas.width,h=canvas.height,r=w/4.24
@@ -60,25 +96,28 @@ function draw(){
  g.addColorStop(0,'#ffeaff');g.addColorStop(.6,'#8965ef');g.addColorStop(1,'#25174d')
  ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill()
  ring(0)
- ctx.fillStyle='#ffcca2';ctx.beginPath();ctx.arc(1.65*r*Math.cos(angle),1.42*r*Math.sin(angle),.11*r,0,7);ctx.fill()
+ for(const {x,y,color,radius} of orbit){
+   ctx.setTransform(1,0,0,1,0,0)
+   ctx.fillStyle=color;ctx.beginPath();ctx.arc(w/2+x*r,h/2-y*r,radius*r,0,7);ctx.fill()
+ }
  ctx.restore()
 }
 try {
  const {setup}=await import('./scene.js');
- render3D=setup(canvas);
+ render3D=setup(canvas,orbit);
 } catch(error) {
  console.warn('Using Canvas fallback',error);
  ctx=canvas.getContext('2d');
 }
 new ResizeObserver(()=>{canvas.width=canvas.clientWidth*Math.min(devicePixelRatio,1.5);canvas.height=canvas.clientHeight*Math.min(devicePixelRatio,1.5);draw()}).observe(canvas);
 new IntersectionObserver(([e])=>visible=e.isIntersecting).observe(canvas);
-function label(){$('#spin').textContent=(playing?'Ⅱ':'▷')+'   Drag to rotate';$('#spin').setAttribute('aria-label',playing?'Pause rotation':'Start rotation')}
+function label(){$('#spin').textContent=(playing?'Ⅱ':'▷')+'   Drag to rotate · Moons open GitHub';$('#spin').setAttribute('aria-label',playing?'Pause rotation':'Start rotation')}
 label();$('#spin').onclick=()=>{playing=!playing;label()};
 canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]};
 canvas.onpointermove=e=>{if(!drag)return;angle+=(e.clientX-drag[0])*.009;tilt+=(e.clientY-drag[1])*.009;drag=[e.clientX,e.clientY];draw()};
 canvas.onlostpointercapture=()=>drag=null;
 canvas.onkeydown=e=>{if(e.key.startsWith('Arrow')){e.preventDefault();angle+=e.key==='ArrowRight'?.12:e.key==='ArrowLeft'?-.12:0;tilt+=e.key==='ArrowUp'?.12:e.key==='ArrowDown'?-.12:0;draw()}};
-let last=0;function animate(t){if(t-last>50){if(playing&&visible&&!drag&&!$('#demo').open){angle+=.009;draw()}last=t}requestAnimationFrame(animate)}requestAnimationFrame(animate)
+let last=0;function animate(t){if(t-last>50){if(playing&&visible&&!drag&&!document.querySelector('.moon:hover,.moon:focus-visible')&&!$('#demo').open){angle+=.009;draw()}last=t}requestAnimationFrame(animate)}requestAnimationFrame(animate)
 
 if(matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches){
  for(const cover of document.querySelectorAll('.cover')){
@@ -90,3 +129,4 @@ if(matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matche
   cover.onpointerleave=()=>cover.style.transform='';
  }
 }
+
