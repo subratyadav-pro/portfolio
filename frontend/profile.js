@@ -82,3 +82,49 @@ button.onclick=()=>{running=!running;sync()}
 new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()}).observe(globe)
 draw()
 
+
+const when=document.querySelector('#when')
+const india=document.querySelector('#india')
+const local=document.querySelector('#localTime')
+const zone=Intl.DateTimeFormat().resolvedOptions().timeZone
+const clock=timeZone=>new Intl.DateTimeFormat('en-US',{timeZone,weekday:'short',hour:'numeric',minute:'2-digit'})
+const chennai=clock('Asia/Kolkata'),visitor=clock(zone)
+let selected
+function updateClock(){
+ const date=selected??new Date()
+ india.textContent=chennai.format(date)
+ local.textContent='Your time · '+visitor.format(date)
+ when.setAttribute('aria-valuetext',india.textContent+' in Chennai, '+local.textContent)
+}
+when.oninput=()=>{
+ selected=+when.value?new Date((Math.floor(Date.now()/900000)+Number(when.value))*900000):null
+ updateClock()
+}
+document.querySelector('#now').onclick=()=>{when.value=0;when.oninput()}
+document.querySelector('#suggest').onclick=()=>{
+ const date=selected??new Date()
+ const format=timeZone=>date.toLocaleString('en-US',{timeZone,dateStyle:'medium',timeStyle:'short'})
+ const text=document.querySelector('#letter textarea')
+ const suggestion='Could we meet on '+format('Asia/Kolkata')+' (Chennai, IST)?'+(zone==='Asia/Calcutta'||zone==='Asia/Kolkata'?'':' That is '+format(zone)+' in '+zone+'.')
+ text.value=[text.value.trim(),suggestion].filter(Boolean).join('\n\n')
+ text.focus()
+ text.scrollTop=text.scrollHeight
+}
+updateClock()
+setInterval(updateClock,10000)
+let start
+globe.onpointerdown=e=>{globe.setPointerCapture(e.pointerId);start=e.clientX}
+globe.onpointermove=e=>{
+ if(start===undefined)return
+ rotation+=(e.clientX-start)*2*PI/globe.clientWidth
+ start=e.clientX
+ draw()
+}
+globe.onlostpointercapture=()=>start=undefined
+globe.onkeydown=e=>{
+ if(['ArrowLeft','ArrowRight'].includes(e.key)){
+  e.preventDefault()
+  rotation+=e.key==='ArrowLeft'?-.16:.16
+  draw()
+ }
+}

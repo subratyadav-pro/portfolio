@@ -31,7 +31,7 @@ projects.forEach(([name,desc,stack,url])=>{
  const extra=url||demo?'<a href="'+target+'">'+(demo?'Live simulation →':'Live site ↗')+'</a>':''
  $('#cards').insertAdjacentHTML('beforeend','<article><a class="cover" href="'+target+'"><b>'+displayName(name)+'</b></a><h3>'+displayName(name)+'</h3><p>'+desc+'</p><div class="tags">'+stack+'</div><div class="links"><a href="'+repo+'">GitHub ↗</a>'+extra+'</div></article>')
 })
-$('#cards').append($('#proposal'))
+
 function demoRoute(){
  const pinch=location.hash==='#Gestura';
  if(!pinch && location.hash!=='#PixelLab')return;
@@ -73,9 +73,9 @@ const orbit=projects.map(([name],i)=>{
  canvas.parentElement.insertBefore(link,$("#spin"))
  return {radius,color,link}
 })
-let render3D,ctx
+let render3D,ctx,yaw=0
 function draw(){
- tilt=Math.max(-.86,Math.min(-.73,tilt))
+
  const roll=.39+.055*Math.sin(angle)
  const track=1.84
  orbit.forEach((moon,i)=>{
@@ -83,34 +83,47 @@ function draw(){
    moon.u=track*Math.cos(a)
    moon.v=track*Math.sin(a)
    const projected=-moon.v*Math.sin(tilt)
-   moon.x=moon.u*Math.cos(roll)-projected*Math.sin(roll)
+   const localX=moon.u*Math.cos(roll)-projected*Math.sin(roll)
+   const localZ=-moon.v*Math.cos(tilt)
+   moon.x=localX*Math.cos(yaw)+localZ*Math.sin(yaw)
+   moon.z=localZ*Math.cos(yaw)-localX*Math.sin(yaw)
    moon.y=moon.u*Math.sin(roll)+projected*Math.cos(roll)
    const {link,x,y,radius}=moon
+   link.hidden=moon.z<0 && Math.hypot(x,y)<1
+   link.style.zIndex=String(10+Math.round(moon.z*4))
    link.style.left=(50+x/4.24*100)+'%'
    link.style.top=(50-y*canvas.width/canvas.height/4.24*100)+'%'
    link.style.setProperty('--r',radius*canvas.clientWidth/4.24+'px')
    link.classList.toggle('west',x<0)
  })
- if(render3D)return render3D(angle,tilt,roll)
+ if(render3D)return render3D(angle,tilt,roll,yaw)
  if(!ctx)return
  const w=canvas.width,h=canvas.height,r=w/4.24
  ctx.clearRect(0,0,w,h)
  ctx.save()
  ctx.translate(w/2,h/2)
- ctx.rotate(-roll)
- function ring(start){
+ function ring(front){
   ctx.strokeStyle='#b2a0ffac'
   ctx.lineWidth=.31*r
   ctx.beginPath()
-  ctx.ellipse(0,0,track*r,Math.abs(Math.sin(tilt))*track*r,0,start,start+Math.PI)
+  for(let i=0;i<=180;i++){
+   const a=i*Math.PI/90,u=track*Math.cos(a),v=track*Math.sin(a)
+   const X=u*Math.cos(roll)+v*Math.sin(tilt)*Math.sin(roll)
+   const y=u*Math.sin(roll)-v*Math.sin(tilt)*Math.cos(roll)
+   const x=X*Math.cos(yaw)-v*Math.cos(tilt)*Math.sin(yaw)
+   const z=-X*Math.sin(yaw)-v*Math.cos(tilt)*Math.cos(yaw)
+   if((z>=0)===front)ctx.lineTo(x*r,-y*r)
+   else ctx.moveTo(x*r,-y*r)
+  }
   ctx.stroke()
  }
- ring(Math.PI)
+ ring(false)
  const g=ctx.createRadialGradient(-.45*r,-.5*r,0,0,0,r)
  g.addColorStop(0,'#ffeaff');g.addColorStop(.6,'#8965ef');g.addColorStop(1,'#25174d')
  ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill()
- ring(0)
- for(const {x,y,color,radius} of orbit){
+ ring(true)
+ for(const {x,y,color,radius,link} of orbit){
+   if(link.hidden)continue
    ctx.setTransform(1,0,0,1,0,0)
    ctx.fillStyle=color;ctx.beginPath();ctx.arc(w/2+x*r,h/2-y*r,radius*r,0,7);ctx.fill()
  }
@@ -125,13 +138,14 @@ try {
 }
 new ResizeObserver(()=>{canvas.width=canvas.clientWidth*Math.min(devicePixelRatio,1.5);canvas.height=canvas.clientHeight*Math.min(devicePixelRatio,1.5);draw()}).observe(canvas);
 new IntersectionObserver(([e])=>visible=e.isIntersecting).observe(canvas);
-function label(){$('#spin').textContent=(playing?'Ⅱ':'▷')+'   Drag to rotate · Moons open GitHub';$('#spin').setAttribute('aria-label',playing?'Pause rotation':'Start rotation')}
+function label(){$('#spin').textContent=(playing?'Ⅱ':'▷')+'   Drag 360° · Moons open GitHub';$('#spin').setAttribute('aria-label',playing?'Pause rotation':'Start rotation')}
 label();$('#spin').onclick=()=>{playing=!playing;label()};
+$('#resetView').onclick=()=>{yaw=0;tilt=-.77;angle=.31;draw()}
 canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]};
-canvas.onpointermove=e=>{if(!drag)return;angle+=(e.clientX-drag[0])*.009;tilt+=(e.clientY-drag[1])*.009;drag=[e.clientX,e.clientY];draw()};
+canvas.onpointermove=e=>{if(!drag)return;yaw+=(e.clientX-drag[0])*2*Math.PI/canvas.clientWidth;tilt-=(e.clientY-drag[1])*2*Math.PI/canvas.clientHeight;drag=[e.clientX,e.clientY];draw()};
 canvas.onlostpointercapture=()=>drag=null;
-canvas.onkeydown=e=>{if(e.key.startsWith('Arrow')){e.preventDefault();angle+=e.key==='ArrowRight'?.12:e.key==='ArrowLeft'?-.12:0;tilt+=e.key==='ArrowUp'?.12:e.key==='ArrowDown'?-.12:0;draw()}};
-let last=0;function animate(t){if(t-last>50){if(playing&&visible&&!drag&&!document.querySelector('.moon:hover,.moon:focus-visible')&&!$('#demo').open){angle+=.009;draw()}last=t}requestAnimationFrame(animate)}requestAnimationFrame(animate)
+canvas.onkeydown=e=>{if(e.key.startsWith('Arrow')){e.preventDefault();yaw+=e.key==='ArrowRight'?.12:e.key==='ArrowLeft'?-.12:0;tilt+=e.key==='ArrowUp'?.12:e.key==='ArrowDown'?-.12:0;draw()}};
+let last=0;function animate(t){if(t-last>50){if(playing&&visible&&!drag&&!document.querySelector('.moon:focus-visible')&&!$('#demo').open){angle+=.024;draw()}last=t}requestAnimationFrame(animate)}requestAnimationFrame(animate)
 
 if(matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches){
  for(const cover of document.querySelectorAll('.cover')){

@@ -34,7 +34,9 @@ void main(){
 export function setup(canvas,orbit){
   const renderer=new WebGLRenderer({canvas,alpha:true,antialias:true})
   const scene=new Scene(), system=new Group()
-  scene.add(system)
+  const swivel=new Group()
+  scene.add(swivel)
+  swivel.add(system)
   const camera=new OrthographicCamera(-2,2,2,-2,.1,20)
   camera.position.z=6
   const globe=new Mesh(new SphereGeometry(1,96,64),new ShaderMaterial({
@@ -82,12 +84,13 @@ export function setup(canvas,orbit){
     return m
   })
   canvas.dataset.renderer='webgl'
-  return (angle,tilt,roll)=>{
+  return (angle,tilt,roll,yaw)=>{
     const {width:w,height:h}=canvas
     renderer.setViewport(0,0,w,h)
     const v=2.12*h/w
     Object.assign(camera,{left:-2.12,right:2.12,top:v,bottom:-v})
     camera.updateProjectionMatrix()
+    swivel.rotation.y=yaw
     system.rotation.set(-tilt,0,roll,'ZXY')
     globe.rotation.y=angle
     moons.forEach((m,i)=>{
