@@ -145,3 +145,9 @@ article:nth-child(2) .cover{background:#17132d}
 .planner input{accent-color:var(--blue);margin:10px 0}
 #motion{font-size:11px;color:var(--muted)}
 @media(max-width:760px){#proposal{display:grid;padding:20px}#spin,#resetView{font-size:9px;letter-spacing:0;padding:0}}
+#chip{position:relative;width:86px;height:86px;background:url('./circuit.webp') center/112% no-repeat;clip-path:circle(50%);perspective:180px}
+#chip span{position:absolute;inset:22% 19%;display:grid;place-content:center;line-height:1.1;font:bold 20px/1 Arial;letter-spacing:-.5px;text-transform:uppercase;background:radial-gradient(ellipse,#243769,#0a0d25);border:1px solid var(--signal);color:var(--signal);box-shadow:inset 0 0 10px #886aff88,0 0 8px var(--signal);border-radius:24%;text-shadow:0 0 8px currentColor}
+#chip[data-step="2"] span{font-size:10px}
+#chip[data-step="3"] span{font-size:9px}
+#chip:hover,#chip:focus-visible{transform:scale(1.14);filter:brightness(1.3)}
+@media(max-width:760px){#chip{width:68px;height:68px}#chip[data-step="2"] span{font-size:8px}#chip[data-step="3"] span{font-size:7px}.brand{gap:4px}}
