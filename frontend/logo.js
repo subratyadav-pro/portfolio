@@ -6,7 +6,7 @@ let current=0
 function display(){
  const text=labels[current]
  const face=chip.firstElementChild
- face.textContent=text
+ face.textContent=current===2?'Backend\nDev':text
  chip.dataset.step=current
  chip.style.setProperty('--signal',colors[current])
  chip.setAttribute('aria-label',text+'. Show next skill')
