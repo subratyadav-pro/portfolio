@@ -1,0 +1,18 @@
+[
+  [
+    "BriefReady",
+    "Turns rough project requests into a brief and asks follow-up questions about missing decisions.",
+    "React · FastAPI · Gemini",
+    "https://briefready-flax-phi.vercel.app/"
+  ],
+  [
+    "Gestura",
+    "Uses hand landmarks to move the mouse and turn pinch gestures into desktop commands.",
+    "Python · MediaPipe · PySide6"
+  ],
+  [
+    "PixelLab",
+    "Explores how image filters work by applying small matrices to pixels with NumPy.",
+    "Python · NumPy · OpenCV"
+  ]
+]

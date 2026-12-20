@@ -1,10 +1,9 @@
 
 // Edit these contact details before publishing.
 const profile={github:"https://github.com/subratyadav-pro",linkedin:"https://www.linkedin.com/in/subrat-yadav-33223a379/",email:"subratyadav92@gmail.com"};
-const projects=[
-["BriefReady","Turns rough project requests into a brief and asks follow-up questions about missing decisions.","React · FastAPI · Gemini","https://briefready-flax-phi.vercel.app/"],
-["Gestura","Uses hand landmarks to move the mouse and turn pinch gestures into desktop commands.","Python · MediaPipe · PySide6"],
-["PixelLab","Explores how image filters work by applying small matrices to pixels with NumPy.","Python · NumPy · OpenCV"]];
+const response = await fetch(import.meta.env.DEV ? '/api/projects' : './projects.json')
+if (!response.ok) throw new Error('Project data unavailable')
+const projects = await response.json()
 const $=s=>document.querySelector(s);
 function show(html){$('#content').innerHTML=html;$('#demo').showModal()}
 document.querySelectorAll('[data-link]').forEach(a=>{
