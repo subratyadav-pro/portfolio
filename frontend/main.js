@@ -36,45 +36,32 @@ function demoRoute(){
 window.onhashchange=()=>{if($('#demo').open)$('#demo').close();demoRoute()};
 $('#demo').onclose=()=>{if(!$('#demo').open&&/^#(PixelLab|Gestura)$/.test(location.hash))history.replaceState(null,'','#projects')};demoRoute();
 
-// Sweep a circular cross-section around a trefoil and sort faces by depth.
-const canvas=$('#knot'),{sin,cos,PI,hypot}=Math,N=192,M=32;
-function center(t){return [sin(t)+2*sin(2*t),cos(t)-2*cos(2*t),-1.15*sin(3*t)]}
-const mesh=[],faces=[];
-for(let i=0;i<N;i++){
- const t=2*PI*i/N,p=center(t),d=center(t+.001).map((n,k)=>n-p[k]),[x,y,z]=d.map(n=>n/hypot(...d)),l=hypot(x,y);
- const u=[y/l,-x/l,0],v=[z*x/l,z*y/l,-l];
- for(let j=0;j<M;j++){
- const a=2*PI*j/M;
- mesh.push(p.map((n,k)=>n+.71*(cos(a)*u[k]+sin(a)*v[k])));
- let b=(i+1)%N,c=(j+1)%M;faces.push([i*M+j,i*M+c,b*M+c,b*M+j])
- }}
-let angle=.31,tilt=-.34,drag,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,visible=true;
-let render3D,ctx;
+
+const canvas=$('#planet')
+let angle=.31,tilt=-.34,drag,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,visible=true
+let render3D,ctx
 function draw(){
- if(render3D) return render3D(angle,tilt);
- if(!ctx)return;
- const w=canvas.width,h=canvas.height,s=Math.min(w/7.5,h/8.25),dark=document.documentElement.classList.contains('dark');
- ctx.clearRect(0,0,w,h);
- const pts=mesh.map(([x,y,z])=>{
- let a=x*cos(angle)-y*sin(angle),b=x*sin(angle)+y*cos(angle);
- return [w*.5+a*s,h*.455+(b*cos(tilt)-z*sin(tilt))*s,b*sin(tilt)+z*cos(tilt)]});
- let left=w,right=0,top=h,bottom=0;
- for(const [x,y] of pts){left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y)}
- for(const p of pts){p[0]+=(w-left-right)/2;p[1]+=h*.47-(top+bottom)/2}
- const front=[];
- for(const face of faces){
- let [a,b,c,d]=face.map(k=>pts[k]);
- let x=b[0]-a[0],y=b[1]-a[1],z=(b[2]-a[2])*s,X=d[0]-a[0],Y=d[1]-a[1],Z=(d[2]-a[2])*s;
- let nz=x*Y-y*X;if(nz<0)continue;
- let nx=y*Z-z*Y,ny=z*X-x*Z;
- let light=(-.4*nx-.53*ny+.74*nz)/hypot(nx,ny,nz);
- front.push([a,b,c,d,(a[2]+b[2]+c[2]+d[2])/4,light])}
- front.sort((a,b)=>a[4]-b[4]);
- ctx.lineWidth=w*.00125;ctx.lineJoin='round';
- for(let [a,b,c,d,z,f] of front){
- ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.lineTo(...c);ctx.lineTo(...d);ctx.closePath();
- ctx.fillStyle='hsl(227 98% '+(38+z*4+Math.max(0,f)*55)+'%)';ctx.fill();
- ctx.strokeStyle=dark?'#739aff':'#123cf0';ctx.stroke()}
+ if(render3D)return render3D(angle,tilt)
+ if(!ctx)return
+ const w=canvas.width,h=canvas.height,r=w/4.24
+ ctx.clearRect(0,0,w,h)
+ ctx.save()
+ ctx.translate(w/2,h/2)
+ ctx.rotate(-.39)
+ function ring(start){
+  ctx.strokeStyle='#b2a0ffac'
+  ctx.lineWidth=.31*r
+  ctx.beginPath()
+  ctx.ellipse(0,0,1.61*r,Math.abs(Math.sin(tilt))*1.61*r,0,start,start+Math.PI)
+  ctx.stroke()
+ }
+ ring(Math.PI)
+ const g=ctx.createRadialGradient(-.45*r,-.5*r,0,0,0,r)
+ g.addColorStop(0,'#ffeaff');g.addColorStop(.6,'#8965ef');g.addColorStop(1,'#25174d')
+ ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill()
+ ring(0)
+ ctx.fillStyle='#ffcca2';ctx.beginPath();ctx.arc(1.65*r*Math.cos(angle),1.42*r*Math.sin(angle),.11*r,0,7);ctx.fill()
+ ctx.restore()
 }
 try {
  const {setup}=await import('./scene.js');
@@ -91,7 +78,7 @@ canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e
 canvas.onpointermove=e=>{if(!drag)return;angle+=(e.clientX-drag[0])*.009;tilt+=(e.clientY-drag[1])*.009;drag=[e.clientX,e.clientY];draw()};
 canvas.onlostpointercapture=()=>drag=null;
 canvas.onkeydown=e=>{if(e.key.startsWith('Arrow')){e.preventDefault();angle+=e.key==='ArrowRight'?.12:e.key==='ArrowLeft'?-.12:0;tilt+=e.key==='ArrowUp'?.12:e.key==='ArrowDown'?-.12:0;draw()}};
-let last=0;function animate(t){if(t-last>50){if(playing&&visible&&!drag&&!$('#demo').open){angle+=.006;draw()}last=t}requestAnimationFrame(animate)}requestAnimationFrame(animate)
+let last=0;function animate(t){if(t-last>50){if(playing&&visible&&!drag&&!$('#demo').open){angle+=.009;draw()}last=t}requestAnimationFrame(animate)}requestAnimationFrame(animate)
 
 if(matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches){
  for(const cover of document.querySelectorAll('.cover')){

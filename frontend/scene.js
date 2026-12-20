@@ -1,52 +1,99 @@
-﻿import * as THREE from 'three'
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
+﻿import {WebGLRenderer,Scene,OrthographicCamera,Group,Mesh,SphereGeometry,
+  ShaderMaterial,RingGeometry,DoubleSide,MeshStandardMaterial,DirectionalLight,AmbientLight} from 'three'
 
-export function setup(canvas) {
-  const renderer = new THREE.WebGLRenderer({canvas, alpha:true, antialias:true})
-  renderer.toneMapping = THREE.ACESFilmicToneMapping
-  const scene = new THREE.Scene()
-  const camera = new THREE.PerspectiveCamera(35,1,.1,40)
-  camera.position.z = 8
-  const pmrem = new THREE.PMREMGenerator(renderer)
-  const room = new RoomEnvironment()
-  scene.environment = pmrem.fromScene(room,.04).texture
-  room.dispose()
-  pmrem.dispose()
+// Layered 3D noise keeps the cloud belts continuous across the sphere seam.
+const clouds = `
+float hash(vec3 p){
+  p=fract(p*.1031);
+  p+=dot(p,p.yzx+33.33);
+  return fract((p.x+p.y)*p.z);
+}
+float noise3(vec3 p){
+  vec3 i=floor(p),f=fract(p);
+  f=f*f*(3.-2.*f);
+  vec3 e=vec3(0,1,0);
+  return mix(mix(mix(hash(i),hash(i+e.yxx),f.x),
+                 mix(hash(i+e.xyx),hash(i+e.yyx),f.x),f.y),
+             mix(mix(hash(i+e.xxy),hash(i+e.yxy),f.x),
+                 mix(hash(i+e.xyy),hash(i+1.),f.x),f.y),f.z);
+}
+float fbm(vec3 p){
+  float v=0.,a=.5;
+  for(int i=0;i<5;i++){v+=a*noise3(p);p=p*2.09+4.;a*=.5;}
+  return v;
+}
+`
+const vertexShader=`
+varying vec3 p,n;
+void main(){
+  p=position;
+  n=normalMatrix*normal;
+  gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+}`
 
-  // Fine ridges follow the tube around all three loops.
-  const geometry = new THREE.TorusKnotGeometry(1.12,.43,960,48,2,3)
-  const {position,normal,uv} = geometry.attributes
-  const point = new THREE.Vector3(), direction = new THREE.Vector3()
-  for(let i=0;i<position.count;i++){
-    const groove = .012*Math.cos(2*Math.PI*120*uv.getX(i))
-    point.fromBufferAttribute(position,i)
-    direction.fromBufferAttribute(normal,i)
-    point.addScaledVector(direction,groove)
-    position.setXYZ(i,point.x,point.y,point.z)
-  }
-  geometry.computeVertexNormals()
-  geometry.center()
-  const material = new THREE.MeshPhysicalMaterial({
-    color:0x1841ef, metalness:.64, roughness:.26, clearcoat:.55,
-    clearcoatRoughness:.18, iridescence:.32, iridescenceIOR:1.45
+export function setup(canvas){
+  const renderer=new WebGLRenderer({canvas,alpha:true,antialias:true})
+  const scene=new Scene(), system=new Group()
+  scene.add(system)
+  const camera=new OrthographicCamera(-2,2,2,-2,.1,20)
+  camera.position.z=6
+  const globe=new Mesh(new SphereGeometry(1,96,64),new ShaderMaterial({
+    vertexShader,fragmentShader:clouds+`
+    varying vec3 p,n;
+    void main(){
+      vec3 N=normalize(n);
+      float storm=fbm(p*3.8);
+      float y=p.y+.22*storm+.045*fbm(16.*p);
+      float bands=fbm(vec3(3.*p.x,26.*y,3.*p.z));
+      float t=.49+.21*sin(14.*y)+.86*(bands-.5)+.05*sin(320.*y);
+      vec3 col=mix(vec3(.16,.09,.51),vec3(.64,.45,1.),smoothstep(.12,.63,t));
+      col=mix(col,vec3(1.,.78,.92),smoothstep(.6,.91,t));
+      float sun=dot(N,normalize(vec3(-.8,.8,.32)));
+      col*=.12+1.13*smoothstep(-.42,.94,sun);
+      col+=vec3(.04,.018,.10);
+      col+=pow(1.-N.z,3.)*vec3(.51,.55,1.);
+      col+=pow(1.-N.z,12.)*vec3(.5,.4,.36);
+      gl_FragColor=vec4(col,1.);
+    }`
+  }))
+  system.add(globe)
+  const rings=new Mesh(new RingGeometry(1.18,2.01,256),new ShaderMaterial({
+    transparent:true,side:DoubleSide,vertexShader,fragmentShader:clouds+`
+    varying vec3 p;
+    void main(){
+      float r=length(p);
+      float dust=noise3(vec3(r*240.,0.,0.));
+      float a=.22+.36*dust+.21*sin(52.*r)+.13*sin(430.*r);
+      if(r>1.72 && r<1.78 || r>1.93 && r<1.99)a*=.06;
+      if(r<1.32)a*=.25;
+      vec3 c=mix(vec3(.48,.39,.98),vec3(1.,.86,.97),dust);
+      c*=1.-.72*smoothstep(.25,1.25,p.x)*smoothstep(.1,.8,p.y);
+      gl_FragColor=vec4(c,clamp(a,0.,1.));
+    }`
+  }))
+  rings.rotation.x=-Math.PI/2
+  system.add(rings)
+  const light=new DirectionalLight(0xffeaff,3.6)
+  light.position.set(-4,5,2)
+  scene.add(light,new AmbientLight(0x9988ff,.28))
+  const moons=[.135,.078,.048].map((r,i)=>{
+    const m=new Mesh(new SphereGeometry(r,36,24),new MeshStandardMaterial({color:[0xffbda9,0xadaaff,0xffffff][i]}))
+    scene.add(m)
+    return m
   })
-  const knot = new THREE.Mesh(geometry,material)
-  scene.add(knot)
-  const key = new THREE.DirectionalLight(0xffffff,3)
-  key.position.set(-3,5,4)
-  scene.add(key)
-  const rim = new THREE.DirectionalLight(0x88caff,5)
-  rim.position.set(3,2,-2)
-  scene.add(rim)
   canvas.dataset.renderer='webgl'
   return (angle,tilt)=>{
-    const {width,height}=canvas
-    if(!width||!height)return
-    camera.aspect=width/height
+    const {width:w,height:h}=canvas
+    renderer.setViewport(0,0,w,h)
+    const v=2.12*h/w
+    Object.assign(camera,{left:-2.12,right:2.12,top:v,bottom:-v})
     camera.updateProjectionMatrix()
-    renderer.setViewport(0,0,width,height)
-    knot.rotation.set(tilt,.32*Math.sin(angle),angle+.4,'ZXY')
-    knot.position.y=.12
+    system.rotation.set(-tilt,.0,.39+.055*Math.sin(angle),'ZXY')
+    globe.rotation.y=angle
+    moons.forEach((m,i)=>{
+      const a=angle*(i+1)*.46+[2.33,5.31,.18][i]
+      m.position.set(1.81*Math.cos(a),1.46*Math.sin(a),2.1*Math.sin(a+.8))
+    })
     renderer.render(scene,camera)
   }
 }

@@ -55,3 +55,24 @@ footer .flex,.actions{flex-wrap:wrap}.split h2{font-size:clamp(36px,4vw,62px);ov
 .cover{transition:transform .35s;transform-style:preserve-3d}
 .cover b{transform:translateZ(24px)}
 .cover:hover b{transform:translateZ(36px) scale(1.06)}
+
+html{--bg:#faf8ff;--blue:#6543cc;--line:#dcd5ed}
+html.dark{--bg:#090917;--ink:#f6f4ff;--muted:#bcbad2;--line:#ffffff24;--blue:#b59aff;--card:#17162b}
+body{background:radial-gradient(ellipse 55% 620px at 74% 330px,#764cff24,transparent),var(--bg)}
+.wrap{position:relative}
+.hero:before{content:'';position:absolute;inset:0;pointer-events:none;background:url('./stars.svg') repeat;opacity:.72;mask-image:linear-gradient(90deg,#0002,#000 68%)}
+.art{background:radial-gradient(ellipse,#7754f64a,transparent 70%)}
+.art:before{display:none}
+.caption{letter-spacing:2px;font-size:11px}
+.actions .pill{background:var(--blue);color:var(--bg)}
+.actions .pill:hover{box-shadow:0 0 28px #956bff55}
+h1{letter-spacing:-.065em}
+.dark h1{background:linear-gradient(155deg,#fff 20%,#e4dcff 53%,#9870ec 90%);background-clip:text;color:transparent}
+.dark #theme svg{display:none}
+.dark #theme:before{content:'☼';font-size:26px}
+#theme{width:30px}
+.cover{border:1px solid var(--line)}
+article:nth-child(1) .cover{background:linear-gradient(145deg,#aa94f8,#f2eaff);color:#331984}
+article:nth-child(2) .cover{background:#17132d}
+.split h2{font-size:clamp(32px,3.65vw,60px)}
+@media(max-width:760px){.hero{padding-top:36px}.art{margin-top:12px}.hero:before{mask-image:linear-gradient(#0002,#000)}.intro{font-size:16px}}
