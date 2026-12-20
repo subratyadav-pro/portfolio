@@ -1,3 +1,4 @@
+import './themes.js'
 import {publicProjects} from './github.js'
 ﻿
 // Edit these contact details before publishing.
@@ -21,7 +22,7 @@ document.querySelectorAll('[data-link]').forEach(a=>{
  if(profile[key])a.href=(key==='email'?'mailto:':'')+profile[key];
  else {a.href='#contact';a.onclick=e=>{e.preventDefault();show('<h3>Contact preview</h3><p>This '+(key==='email'?'email address':'LinkedIn profile')+' hasn’t been added yet.</p>')}}
 });
-$('#theme').onclick=()=>{let dark=document.documentElement.classList.toggle('dark');$('#theme').setAttribute('aria-pressed',dark);draw()};
+
 $('#menu').onclick=()=>$('#menu').setAttribute('aria-expanded',$('#nav').classList.toggle('open'));
 $('#nav').onclick=()=>{$('#nav').classList.remove('open');$('#menu').setAttribute('aria-expanded','false')};
 const displayName=name=>name==='AI-Image-Loop-Extension'?'AI Image Loop':name

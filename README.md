@@ -31,3 +31,9 @@ If GitHub is unavailable or rate limited, the last successful list can be reused
 - GET /api/health checks the server. GET /api/projects returns the projects. The build copies the public data into frontend/dist/projects.json so static hosting works without the API.
 
 
+
+### Theme previews
+
+Choose Cosmos, Daylight, Aurora, Ember or Lagoon in the header. On phones, tap the two-tone circle beside the menu. The selection is remembered in the current browser when local storage is available.
+
+[Mobile Aurora preview](aurora.png) · [Desktop Ember preview](ember.png)

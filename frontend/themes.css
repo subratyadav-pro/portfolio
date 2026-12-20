@@ -1,0 +1,37 @@
+html[data-theme=aurora]{
+ --bg:#031a1a;--ink:#e7fff7;--muted:#b1d6cc;--blue:#67f9c6;--card:#0a292a;--line:#275050;
+ --shift:267deg;--glow:#00e0b828;--end:#44db9e
+}
+html[data-theme=ember]{
+ --bg:#1b0c14;--ink:#fff6e7;--muted:#edcabb;--blue:#ffad70;--card:#301824;--line:#633447;
+ --shift:115deg;--glow:#ff5a282d;--end:#ff8068
+}
+html[data-theme=lagoon]{
+ --bg:#eefbfb;--ink:#082838;--muted:#345666;--blue:#006d79;--card:#fff;--line:#bddade;
+ --shift:300deg;--glow:#00aaa324
+}
+html[data-theme=daylight]{--glow:#714dff19}
+html[data-theme] body{background:radial-gradient(ellipse 55% 620px at 74% 330px,var(--glow,#764cff24),transparent),var(--bg)}
+html[data-theme] .art{background:radial-gradient(ellipse,var(--glow,#7754f64a),transparent 70%)}
+html[data-theme] :is(#planet,#globe){filter:hue-rotate(var(--shift,0deg)) drop-shadow(0 0 18px var(--glow,#845dfa25))}
+html.dark[data-theme] h1{background-image:linear-gradient(145deg,#fff 13%,var(--ink) 42%,var(--end,#9870ec) 89%)}
+html[data-theme] :is(.detail,#letter){background:linear-gradient(120deg,var(--glow,#9574ff20),transparent),var(--card)}
+html[data-theme] .actions .pill:hover{background:var(--ink);color:var(--bg);box-shadow:0 0 24px var(--glow)}
+.palette{position:relative;flex:none;display:block}
+.palette:before{position:absolute;content:'';width:13px;height:13px;top:50%;left:12px;transform:translateY(-50%);background:linear-gradient(135deg,var(--ink) 49%,var(--blue) 50%);border-radius:50%;pointer-events:none}
+.palette #theme{width:116px;min-height:42px;cursor:pointer;border:1px solid var(--line);border-radius:24px;background:var(--card);color:var(--ink);font:600 14px Arial;padding-left:30px}
+.palette #theme:focus-visible{outline:2px solid var(--blue)}
+html[data-theme] #menu{min-width:36px}
+@media(max-width:1050px){
+ header .flex{gap:8px}
+ header nav{gap:14px}
+ header .flex .pill{display:none}
+ header nav #mobile{display:block}
+}
+@media(max-width:900px){
+ .palette #theme{width:44px;padding:0;appearance:none;color:transparent;font-size:16px}
+ .palette #theme option{color:var(--ink);background:var(--card)}
+ .palette:before{width:21px;height:21px;left:11px;z-index:1}
+}
+@media(max-width:760px){header nav.open{z-index:20}header .flex{gap:3px}}
+@media(max-width:355px){header .brand{font-size:16px}header #chip{--side:58px}}
