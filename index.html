@@ -1,59 +1,8 @@
 ﻿<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Subrat Yadav — Developer Portfolio</title>
-<style>
-*{box-sizing:border-box}html{scroll-behavior:smooth;--bg:#f8f9f6;--ink:#12151a;--blue:#244df5;--muted:#525966;--line:#d7dadf;--card:white}
-html.dark{--bg:#101217;--ink:#f5f6fa;--blue:#88aaff;--muted:#b8bfce;--line:#333943;--card:#1b1e26}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Arial,sans-serif}
-a,button{color:inherit;text-decoration:none;cursor:pointer;transition:.22s}button{background:none;padding:0;font:inherit;border:0}
-.wrap{margin:auto;width:min(86%,1240px)}.flex,nav,header,.actions,.brand,.foot{display:flex;align-items:center;gap:22px}
-header,.foot{justify-content:space-between;height:92px;border-bottom:1px solid var(--line)}
-.brand{font-weight:700;letter-spacing:-1px;font-size:22px;gap:10px}
-.logo{width:32px;height:32px;background:repeating-conic-gradient(from -9deg,var(--blue) 0deg 18deg,transparent 18deg 36deg);border-radius:50%;transition:.6s}
-.brand:hover .logo{transform:rotate(108deg)}
-nav{font-size:15px;gap:36px}a:hover,button:hover{color:var(--blue)}
-.pill{display:inline-flex;align-items:center;justify-content:center;gap:14px;padding:13px 23px;border-radius:50px;background:var(--ink);color:var(--bg);font-weight:600;font-size:15px}
-.pill:hover{background:var(--blue);color:var(--bg);transform:translateY(-3px)}
-svg{width:21px;height:21px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
-#menu{display:none}.hero{display:grid;grid-template-columns:46% 54%;position:relative;align-items:center;padding:clamp(46px,4vw,70px) 0}
-.mono,small{font:12px/1.5 'Courier New',monospace;letter-spacing:1.3px;text-transform:uppercase}
-.kicker{display:flex;align-items:center;gap:12px;font-weight:bold;color:var(--blue)}
-.kicker:before{content:"";width:30px;height:2px;background:currentColor}
-h1,h2,h3,p{margin:0}h1{font-size:clamp(85px,10.9vw,158px);line-height:.86;letter-spacing:-.088em;margin:32px 0 30px -.055em}
-em{color:var(--blue);font-style:normal}
-p{color:var(--muted);max-width:54ch}.intro{max-width:425px;font-size:clamp(18px,1.5vw,22px);letter-spacing:-.45px;line-height:1.5}
-.actions{margin-top:32px;gap:18px}.actions .pill{background:#244df5;color:white;padding:16px 24px}.actions .pill:hover{background:var(--ink);color:var(--bg)}
-.social{display:flex;gap:16px;align-items:center}.actions .social{border-left:1px solid var(--line);padding-left:19px}
-.social svg{width:23px;height:23px}.social a:hover{transform:translateY(-3px)}
-.art{position:relative;aspect-ratio:1.12;background:radial-gradient(ellipse,#426bff12,transparent 72%)}
-.art:before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:9.09% 10%;mask-image:radial-gradient(ellipse,#0009,transparent 77%)}
-canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y}canvas:active{cursor:grabbing}
-.cross{position:absolute;font:20px monospace;color:#868fa0;pointer-events:none}.r{right:0}.b{bottom:0}
-.caption{position:absolute;bottom:0;left:50%;transform:translateX(-50%);white-space:nowrap;color:var(--muted);font-size:11px;display:flex;gap:9px;align-items:center}
-.caption svg{width:16px}
-section:not(.hero),footer{border-top:1px solid var(--line);padding:54px 0}
-h2{font-size:clamp(43px,5vw,75px);letter-spacing:-.07em;line-height:1.04}
-.heading{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:36px}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
-article{min-width:0;transition:.35s}article:hover{transform:translateY(-6px)}
-.cover{display:grid;place-items:center;height:clamp(200px,19vw,300px);border-radius:18px;overflow:hidden;position:relative;background:#d9e1ff;color:#142d93}
-.cover b{font-size:clamp(28px,3vw,47px);letter-spacing:-.065em;z-index:1;transition:.5s}.cover:hover b{transform:scale(1.08)}
-.cover:before{content:"";position:absolute;width:48%;aspect-ratio:.8;background:#ffffffad;transform:rotate(22deg);box-shadow:12px 10px #ffffff65,24px 20px #ffffff45;border-radius:8px}
-article:nth-child(2) .cover{background:#141822;color:#e2ff91}
-article:nth-child(2) .cover:before{width:110%;aspect-ratio:1;background:repeating-radial-gradient(ellipse 50% 29%,transparent 0 9px,#ceff7045 10px 11px);box-shadow:none;transform:rotate(-43deg)}
-article:nth-child(3) .cover{background:#ffb486;color:#451e13}
-article:nth-child(3) .cover:before{background:conic-gradient(#ff7738 25%,#ffcd93 0 50%,#ff7738 0 75%,#ffcd93 0) 0/54px 54px;width:100%;transform:none;box-shadow:none;mask-image:linear-gradient(125deg,black,transparent 51%,black)}
-h3{font-size:25px;letter-spacing:-1px;margin:20px 0 8px}.links{display:flex;gap:20px;margin:18px 0;color:var(--blue);font-weight:600}.tags{font:13px monospace;color:var(--muted);margin:16px 0}
-.split{display:grid;grid-template-columns:40% 1fr;gap:4%}.split p{font-size:19px}.split h3:first-child{margin-top:0}
-footer h2{margin-bottom:32px}.foot{margin-top:62px;border:0;border-top:1px solid var(--line);height:auto;padding-top:24px}
-dialog{color:inherit;background:var(--card);border:1px solid var(--line);width:min(90%,480px);border-radius:20px;padding:32px}dialog::backdrop{background:#0e142888}dialog button{float:right;font-size:26px}input{width:100%;accent-color:var(--blue)}output{display:block;color:var(--blue);font-size:22px;margin:15px 0}
-#pixels{display:grid;grid-template-columns:repeat(12,1fr);margin:18px 0}#pixels i{aspect-ratio:1.6}
-@media(max-width:900px){nav{gap:18px}.wrap{width:90%}.hero{grid-template-columns:50% 50%}.grid{gap:16px}.intro{font-size:17px}.actions{gap:12px}.actions .social{gap:12px;padding-left:12px}}
-@media(max-width:760px){header{height:74px}.brand{font-size:19px}.logo{width:27px;height:27px}nav,header .pill{display:none}#menu{display:block}nav.open{display:grid;position:absolute;top:74px;left:0;width:100%;padding:24px 6%;background:var(--bg);z-index:4;border-bottom:1px solid var(--line)}.wrap{width:88%}.hero,.split,.grid{display:block}.hero{padding:50px 0 32px}h1{font-size:min(23vw,125px);margin:24px 0}.art{margin:38px auto 0;max-width:480px}.intro{max-width:370px}.actions .pill{padding:14px 17px}.actions{margin-top:24px}.caption{font-size:10px}section:not(.hero),footer{padding:44px 0}.heading small{display:none}article+article{margin-top:40px}.cover{height:235px}.cover b{font-size:40px}.split h2{margin-bottom:30px}.split p{font-size:17px}.foot{font-size:13px}.actions .social{gap:10px}.social svg{width:20px}.mono{letter-spacing:1px}}
-footer .flex,.actions{flex-wrap:wrap}.split h2{font-size:clamp(36px,4vw,62px);overflow-wrap:anywhere}article{display:flex;flex-direction:column}article p{flex:1}.links{flex-wrap:wrap;gap:12px}.social a,button{min-height:36px;display:inline-grid;align-items:center}.caption{min-height:22px}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
-</style></head>
+<link rel="icon" href="./mark.svg"><title>Subrat Yadav — Developer Portfolio</title>
+<link rel="stylesheet" href="./style.css"></head>
 <body><div class="wrap" id="top">
 <header><a class="brand" href="#top"><span class="logo"></span>Subrat Yadav</a>
 <nav id="nav"><a href="#projects">Projects</a><a href="#about">About</a><a href="#skills">Skills</a><a href="#experience">Experience</a><a href="#contact" id="mobile">Contact</a></nav>
@@ -67,99 +16,15 @@ footer .flex,.actions{flex-wrap:wrap}.split h2{font-size:clamp(36px,4vw,62px);ov
 <div class="social" id="social"><a data-link="github" aria-label="GitHub"><svg viewBox="0 0 24 24"><path d="M9 22v-4c-4 1-4-2-6-2m12 6v-4c0-1-.2-1.6-1-2 4-.5 7-2 7-7 0-1.5-.5-3-1.6-4 .4-1.2.3-2.2 0-3-1.3 0-2.7.6-4 1.4a14 14 0 0 0-7 0C7 2.6 5.7 2 4.5 2c-.4 1-.4 2 0 3C3.5 6 3 7.5 3 9c0 5 3 6.5 7 7-.8.5-1 1-1 2"/></svg></a>
 <a data-link="linkedin" aria-label="LinkedIn"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7.5 10v7m0-10v.1M12 17v-7m0 3a2.5 2.5 0 0 1 5 0v4"/></svg></a>
 <a data-link="email" aria-label="Email"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg></a></div></div></div>
-<div class="art"><span class="cross">+</span><span class="cross r">+</span><span class="cross b">+</span><span class="cross b r">+</span>
-<canvas id="knot" aria-label="Interactive blue trefoil knot. Drag to rotate or use the arrow keys." tabindex="0"></canvas>
-<button class="caption mono" id="spin">Ⅱ &nbsp; Drag to rotate</button></div></section>
-<section id="projects"><div class="heading"><h2>Selected projects<em>.</em></h2><small>01 — 03</small></div><div class="grid" id="cards"></div></section>
+<div class="art isolate"><span class="cross">+</span><span class="cross r">+</span><span class="cross b">+</span><span class="cross b r">+</span>
+<div class="absolute bottom-[9%] left-1/4 h-[5%] w-1/2 rounded-[100%] bg-blue-900/20 blur-xl"></div><canvas class="focus-visible:outline-2 focus-visible:outline-blue-500 rounded-2xl" id="knot" aria-label="Interactive blue trefoil knot. Drag to rotate or use the arrow keys." tabindex="0"></canvas>
+<button class="caption mono rounded-full px-3 hover:bg-blue-500/10" id="spin">Ⅱ &nbsp; Drag to rotate</button></div></section>
+<section id="projects"><div class="heading"><h2>Selected projects<em>.</em></h2><small>01 — 03</small></div><div class="grid grid-cols-1 gap-5 md:grid-cols-3" id="cards"></div></section>
 <section class="split" id="about"><h2>About me<em>.</em></h2><div><p>I’m a computer science student in Chennai. I like working on problems I can see around me, from helping students borrow things on campus to controlling a mouse with a hand gesture.</p></div></section><section class="split" id="education"><h2>Education<em>.</em></h2><div><p>B.Tech in Computer Science and Engineering<br>SRM Institute of Science and Technology, Kattankulathur</p></div></section>
 <section class="split" id="skills"><h2>Technical skills<em>.</em></h2><div><h3>Languages</h3><p>Python, JavaScript, C, C++, Java and SQL</p><h3>Web development</h3><p>React, Django, FastAPI, Tailwind CSS and PostgreSQL</p><h3>Computer vision &amp; tools</h3><p>OpenCV, MediaPipe, NumPy, Git and Supabase</p></div></section>
 <section class="split" id="experience"><h2>Experience<em>.</em></h2><div><h3>Team lead · CampusHub</h3><p>I led a student team building a marketplace for SRM KTR. We worked on buying and borrowing items, lost and found reports, and chat between students.</p></div></section><section class="split" id="achievements"><h2>Achievements &amp; certifications<em>.</em></h2><div><h3>BriefReady · Hackathon</h3><p>For a hackathon, I helped build and deploy BriefReady. Our team tested how the app handles unclear deadlines and conflicting requests before turning them into a project brief.</p></div></section></main>
 <footer id="contact"><h2>Let’s talk<em>.</em></h2><div class="flex"><a class="pill" data-link="email">Email me <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a><a data-link="linkedin">LinkedIn <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a><a data-link="github">GitHub <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div><div class="foot"><span>© 2026 Subrat Yadav</span><a href="#top">Back to top ↑</a></div></footer>
 </div><dialog id="demo" aria-label="Project demo"><button aria-label="Close" onclick="this.parentElement.close()">×</button><div id="content"></div></dialog>
-<script>
-// Edit these contact details before publishing.
-const profile={github:"https://github.com/subratyadav-pro",linkedin:"https://www.linkedin.com/in/subrat-yadav-33223a379/",email:"subratyadav92@gmail.com"};
-const projects=[
-["BriefReady","Turns rough project requests into a brief and asks follow-up questions about missing decisions.","React · FastAPI · Gemini","https://briefready-flax-phi.vercel.app/"],
-["Gestura","Uses hand landmarks to move the mouse and turn pinch gestures into desktop commands.","Python · MediaPipe · PySide6"],
-["PixelLab","Explores how image filters work by applying small matrices to pixels with NumPy.","Python · NumPy · OpenCV"]];
-const $=s=>document.querySelector(s);
-function show(html){$('#content').innerHTML=html;$('#demo').showModal()}
-document.querySelectorAll('[data-link]').forEach(a=>{
- const key=a.dataset.link;
- if(profile[key])a.href=(key==='email'?'mailto:':'')+profile[key];
- else {a.href='#contact';a.onclick=e=>{e.preventDefault();show('<h3>Contact preview</h3><p>This '+(key==='email'?'email address':'LinkedIn profile')+' hasn’t been added yet.</p>')}}
-});
-$('#theme').onclick=()=>{let dark=document.documentElement.classList.toggle('dark');$('#theme').setAttribute('aria-pressed',dark);draw()};
-$('#menu').onclick=()=>$('#menu').setAttribute('aria-expanded',$('#nav').classList.toggle('open'));
-$('#nav').onclick=()=>{$('#nav').classList.remove('open');$('#menu').setAttribute('aria-expanded','false')};
-projects.forEach(([name,desc,stack,url],i)=>{
- $('#cards').insertAdjacentHTML('beforeend','<article><a class="cover" href="'+(url||'#'+name)+'"><b>'+name+'</b></a><h3>'+name+'</h3><p>'+desc+'</p><div class="tags">'+stack+'</div><div class="links"><a href="'+profile.github+'/'+name+'">GitHub <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a><a href="'+(url||'#'+name)+'">'+(url?'Live site <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>':'Live simulation →')+'</a></div></article>')
-});
-function demoRoute(){
- const pinch=location.hash==='#Gestura';
- if(!pinch && location.hash!=='#PixelLab')return;
- show('<h3>'+(pinch?'Gestura':'PixelLab')+' · simulation</h3><p>'+(pinch?'Bring the fingertips together using the slider to trigger a click.':'Move the slider to blend each pixel with its eight neighbours.')+'</p><div id="pixels"></div><label>'+(pinch?'Fingertip distance':'Blur strength')+'<input type="range" value="'+(pinch?70:0)+'"></label><output></output>');
- const slider=$('input'),box=$('#pixels');
- slider.oninput=()=>{
- let v=+slider.value;
- if(pinch){box.style.display='flex';box.style.justifyContent='center';box.style.gap=v*1.3+'px';box.innerHTML='<span style="background:var(--blue);width:32px;height:32px;border-radius:50%"></span><span style="background:var(--blue);width:32px;height:32px;border-radius:50%"></span>';box.style.fontSize='30px';$('output').textContent=v<15?'Pinch detected · Click':'Waiting for pinch';return}
- const pixel=(x,y)=>Math.abs(x-5.5)+Math.abs(y-3.5)<4?1:0;
- let cells='';
- for(let y=0;y<8;y++)for(let x=0;x<12;x++){
- let sum=0;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)sum+=pixel(x+a,y+b);
- cells+='<i style="background:rgba(46,92,255,'+((1-v/100)*pixel(x,y)+v/900*sum)+')"></i>'}
- $('output').textContent=v+'% blur';box.innerHTML=cells
- };slider.oninput()
-}
-window.onhashchange=()=>{if($('#demo').open)$('#demo').close();demoRoute()};
-$('#demo').onclose=()=>{if(!$('#demo').open&&/^#(PixelLab|Gestura)$/.test(location.hash))history.replaceState(null,'','#projects')};demoRoute();
+<script type="module" src="./main.js"></script></body></html>
 
-// Sweep a circular cross-section around a trefoil and sort faces by depth.
-const canvas=$('#knot'),ctx=canvas.getContext('2d'),{sin,cos,PI,hypot}=Math,N=192,M=32;
-function center(t){return [sin(t)+2*sin(2*t),cos(t)-2*cos(2*t),-1.15*sin(3*t)]}
-const mesh=[],faces=[];
-for(let i=0;i<N;i++){
- const t=2*PI*i/N,p=center(t),d=center(t+.001).map((n,k)=>n-p[k]),[x,y,z]=d.map(n=>n/hypot(...d)),l=hypot(x,y);
- const u=[y/l,-x/l,0],v=[z*x/l,z*y/l,-l];
- for(let j=0;j<M;j++){
- const a=2*PI*j/M;
- mesh.push(p.map((n,k)=>n+.71*(cos(a)*u[k]+sin(a)*v[k])));
- let b=(i+1)%N,c=(j+1)%M;faces.push([i*M+j,i*M+c,b*M+c,b*M+j])
- }}
-let angle=.31,tilt=-.34,drag,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,visible=true;
-function draw(){
- const w=canvas.width,h=canvas.height,s=Math.min(w/7.5,h/8.25),dark=document.documentElement.classList.contains('dark');
- ctx.clearRect(0,0,w,h);
- const pts=mesh.map(([x,y,z])=>{
- let a=x*cos(angle)-y*sin(angle),b=x*sin(angle)+y*cos(angle);
- return [w*.5+a*s,h*.455+(b*cos(tilt)-z*sin(tilt))*s,b*sin(tilt)+z*cos(tilt)]});
- let left=w,right=0,top=h,bottom=0;
- for(const [x,y] of pts){left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y)}
- for(const p of pts){p[0]+=(w-left-right)/2;p[1]+=h*.47-(top+bottom)/2}
- const front=[];
- for(const face of faces){
- let [a,b,c,d]=face.map(k=>pts[k]);
- let x=b[0]-a[0],y=b[1]-a[1],z=(b[2]-a[2])*s,X=d[0]-a[0],Y=d[1]-a[1],Z=(d[2]-a[2])*s;
- let nz=x*Y-y*X;if(nz<0)continue;
- let nx=y*Z-z*Y,ny=z*X-x*Z;
- let light=(-.4*nx-.53*ny+.74*nz)/hypot(nx,ny,nz);
- front.push([a,b,c,d,(a[2]+b[2]+c[2]+d[2])/4,light])}
- front.sort((a,b)=>a[4]-b[4]);
- ctx.lineWidth=w*.00125;ctx.lineJoin='round';
- for(let [a,b,c,d,z,f] of front){
- ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.lineTo(...c);ctx.lineTo(...d);ctx.closePath();
- ctx.fillStyle='hsl(227 98% '+(38+z*4+Math.max(0,f)*55)+'%)';ctx.fill();
- ctx.strokeStyle=dark?'#739aff':'#123cf0';ctx.stroke()}
-}
-new ResizeObserver(()=>{canvas.width=canvas.clientWidth*Math.min(devicePixelRatio,2);canvas.height=canvas.clientHeight*Math.min(devicePixelRatio,2);draw()}).observe(canvas);
-new IntersectionObserver(([e])=>visible=e.isIntersecting).observe(canvas);
-function label(){$('#spin').textContent=(playing?'Ⅱ':'▷')+'   Drag to rotate';$('#spin').setAttribute('aria-label',playing?'Pause rotation':'Start rotation')}
-label();$('#spin').onclick=()=>{playing=!playing;label()};
-canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]};
-canvas.onpointermove=e=>{if(!drag)return;angle+=(e.clientX-drag[0])*.009;tilt+=(e.clientY-drag[1])*.009;drag=[e.clientX,e.clientY];draw()};
-canvas.onlostpointercapture=()=>drag=null;
-canvas.onkeydown=e=>{if(e.key.startsWith('Arrow')){e.preventDefault();angle+=e.key==='ArrowRight'?.12:e.key==='ArrowLeft'?-.12:0;tilt+=e.key==='ArrowUp'?.12:e.key==='ArrowDown'?-.12:0;draw()}};
-let last=0;function animate(t){if(t-last>50){if(playing&&visible&&!drag&&!$('#demo').open){angle+=.003;draw()}last=t}requestAnimationFrame(animate)}requestAnimationFrame(animate)
-</script></body></html>
 
