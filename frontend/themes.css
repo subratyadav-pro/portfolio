@@ -20,10 +20,41 @@ html[data-theme] :is(#planet,#globe){filter:hue-rotate(var(--shift,0deg)) drop-s
 html.dark[data-theme] h1{background-image:linear-gradient(145deg,#fff 13%,var(--ink) 42%,var(--end,#9870ec) 89%)}
 html[data-theme] :is(.detail,#letter){background:linear-gradient(120deg,var(--glow,#9574ff20),transparent),var(--card)}
 html[data-theme] .actions .pill:hover{background:var(--ink);color:var(--bg);box-shadow:0 0 24px var(--glow)}
-.palette{position:relative;flex:none;display:block}
-.palette:before{position:absolute;content:'';width:13px;height:13px;top:50%;left:12px;transform:translateY(-50%);background:linear-gradient(135deg,var(--ink) 49%,var(--blue) 50%);border-radius:50%;pointer-events:none}
-.palette #theme{width:116px;min-height:42px;cursor:pointer;border:1px solid var(--line);border-radius:24px;background:var(--card);color:var(--ink);font:600 14px Arial;padding-left:30px}
-.palette #theme:focus-visible{outline:2px solid var(--blue)}
+header nav{font-weight:550}
+header .flex{gap:12px;flex-shrink:0}
+header .flex .pill,#theme{
+ box-sizing:border-box;flex:none;width:144px;height:48px;padding:0;
+ border:1px solid transparent;border-radius:24px;align-items:center;justify-content:center;
+ font:600 15px/1.2 var(--sans);letter-spacing:-.01em
+}
+header .flex .pill{position:relative;gap:0}
+header .flex .pill svg{position:absolute;right:13px;width:18px;height:18px}
+header .flex .pill:hover{transform:none}
+@media(min-width:1051px) and (max-width:1160px){header nav{gap:16px}}
+.palette{position:relative;flex:none;z-index:40}
+#theme{position:relative;display:grid;place-items:center;border-color:var(--line);background:var(--card);color:var(--ink)}
+#theme:before{position:absolute;content:'';width:13px;height:13px;left:16px;background:linear-gradient(135deg,var(--ink) 49%,var(--blue) 50%);border-radius:50%}
+#theme:after{content:"";position:absolute;right:18px;width:8px;height:8px;border:solid currentColor;border-width:0 1.7px 1.7px 0;transform:translateY(-2px) rotate(45deg);transition:transform .2s}
+#theme[aria-expanded=true]:after{transform:translateY(2px) rotate(225deg)}
+#theme[aria-expanded=true],#theme:hover{border-color:var(--blue)}
+#theme-list{
+ position:absolute;top:calc(100% + 10px);right:0;width:min(296px,calc(100vw - 88px));
+ max-height:calc(100dvh - 100px);overflow-y:auto;overscroll-behavior:contain;
+ padding:7px;border-radius:20px;border:1px solid var(--line);
+ background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(24px);
+ box-shadow:0 18px 48px #0003;scrollbar-width:thin
+}
+#theme-list button{
+ display:grid;grid-template-columns:36px 1fr 18px;gap:12px;align-items:center;text-align:left;
+ padding:8px 10px;width:100%;border-radius:13px;color:var(--ink);line-height:1.4
+}
+#theme-list button:hover,#theme-list button:focus-visible{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+#theme-list button[aria-pressed=true]{background:color-mix(in srgb,var(--blue) 13%,transparent)}
+#theme-list button[aria-pressed=true]:after{content:"";width:7px;height:13px;border:solid var(--blue);border-width:0 2px 2px 0;transform:rotate(45deg)}
+#theme-list svg{width:36px;height:36px;padding:8px;border-radius:11px;color:var(--accent);background:color-mix(in srgb,currentColor 11%,transparent)}
+#theme-list b{display:block;font-size:14px;font-weight:650}
+#theme-list span{font-size:12px;color:var(--muted)}
+.palette button:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
 html[data-theme] #menu{min-width:36px}
 @media(max-width:1050px){
  header .flex{gap:8px}
@@ -32,9 +63,9 @@ html[data-theme] #menu{min-width:36px}
  header nav #mobile{display:block}
 }
 @media(max-width:900px){
- .palette #theme{width:44px;padding:0;appearance:none;color:transparent;font-size:16px}
- .palette #theme option{color:var(--ink);background:var(--card)}
- .palette:before{width:21px;height:21px;left:11px;z-index:1}
+ #theme{width:44px;height:44px}
+ #theme span,#theme:after{display:none}
+ #theme:before{width:21px;height:21px;left:11px}
 }
 @media(max-width:760px){header nav.open{z-index:20}header .flex{gap:3px}}
 @media(max-width:355px){header .brand{font-size:16px}header #chip{--side:58px}}

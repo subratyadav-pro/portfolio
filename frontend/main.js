@@ -1,6 +1,6 @@
 import './themes.js'
 import {publicProjects} from './github.js'
-﻿
+
 // Edit these contact details before publishing.
 const profile={github:"https://github.com/subratyadav-pro",linkedin:"https://www.linkedin.com/in/subrat-yadav-33223a379/",email:"subratyadav92@gmail.com"};
 async function loadProjects(){
@@ -115,7 +115,7 @@ projects.forEach(([name,,,,kb],i)=>{
  tag.textContent=displayName(name)+' ↗'
  link.append(tag)
  link.style.setProperty('--moon',color)
- canvas.parentElement.insertBefore(link,$("#spin"))
+ canvas.parentElement.append(link)
  orbit.push({radius,color,link})
 })
 }
@@ -185,9 +185,6 @@ try {
 }
 new ResizeObserver(()=>{canvas.width=canvas.clientWidth*Math.min(devicePixelRatio,1.5);canvas.height=canvas.clientHeight*Math.min(devicePixelRatio,1.5);draw()}).observe(canvas);
 new IntersectionObserver(([e])=>visible=e.isIntersecting).observe(canvas);
-function label(){$('#spin').textContent=playing?'Ⅱ':'▷';$('#spin').setAttribute('aria-label',playing?'Pause rotation':'Start rotation')}
-label();$('#spin').onclick=()=>{playing=!playing;label()};
-$('#resetView').onclick=()=>{yaw=0;tilt=-.77;angle=.31;draw()}
 canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]};
 canvas.onpointermove=e=>{if(!drag)return;yaw+=(e.clientX-drag[0])*2*Math.PI/canvas.clientWidth;tilt-=(e.clientY-drag[1])*2*Math.PI/canvas.clientHeight;drag=[e.clientX,e.clientY];draw()};
 canvas.onlostpointercapture=()=>drag=null;

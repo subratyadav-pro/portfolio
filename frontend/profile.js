@@ -9,6 +9,35 @@ stops[0].setAttribute('aria-current','true')
 window.addEventListener('hashchange',selectStop)
 selectStop()
 
+// Keep native history and keyboard focus while easing section changes.
+let scrollFrame
+function stopScroll(){cancelAnimationFrame(scrollFrame)}
+for(const event of ['wheel','touchstart','keydown','popstate']){
+ window.addEventListener(event,stopScroll,{passive:true})
+}
+document.addEventListener('click',event=>{
+ const link=event.target.closest('header a[href^="#"],.actions a[href^="#"],.foot a[href^="#"]')
+ if(!link || event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)return
+ const target=document.getElementById(link.hash.slice(1))
+ if(!target)return
+ event.preventDefault()
+ stopScroll()
+ if(location.hash!==link.hash)history.pushState(null,'',link.hash)
+ selectStop()
+ if(target.tabIndex<0 && !target.hasAttribute('tabindex'))target.tabIndex=-1
+ target.focus({preventScroll:true})
+ const start=window.scrollY
+ const end=Math.max(0,Math.min(start+target.getBoundingClientRect().top-24,document.documentElement.scrollHeight-innerHeight))
+ const duration=matchMedia('(prefers-reduced-motion: reduce)').matches?0:Math.min(950,480+Math.abs(end-start)*.18)
+ const begin=performance.now()
+ function step(now){
+  const t=duration?Math.min(1,Math.max(0,(now-begin)/duration)):1
+  window.scrollTo({top:start+(end-start)*t*t*(3-2*t),behavior:'instant'})
+  if(t<1)scrollFrame=requestAnimationFrame(step)
+ }
+ step(begin)
+})
+
 document.querySelector('#letter').onsubmit=e=>{
  e.preventDefault()
  const data=new FormData(e.currentTarget)
@@ -92,9 +121,12 @@ const chennai=clock('Asia/Kolkata'),visitor=clock(zone)
 let selected
 function updateClock(){
  const date=selected??new Date()
- india.textContent=chennai.format(date)
- local.textContent='Your time · '+visitor.format(date)
- when.setAttribute('aria-valuetext',india.textContent+' in Chennai, '+local.textContent)
+ const now=new Date()
+ india.textContent=chennai.format(now)
+ local.textContent='Your time · '+visitor.format(now)
+ document.querySelector('#meeting-india').textContent=chennai.format(date)
+ document.querySelector('#meeting-local').textContent=visitor.format(date)
+ when.setAttribute('aria-valuetext',chennai.format(date)+' in Chennai, '+visitor.format(date)+' locally')
 }
 when.oninput=()=>{
  selected=+when.value?new Date((Math.floor(Date.now()/900000)+Number(when.value))*900000):null
@@ -106,7 +138,17 @@ document.querySelector('#suggest').onclick=()=>{
  const format=timeZone=>date.toLocaleString('en-US',{timeZone,dateStyle:'medium',timeStyle:'short'})
  const text=document.querySelector('#letter textarea')
  const suggestion='Could we meet on '+format('Asia/Kolkata')+' (Chennai, IST)?'+(zone==='Asia/Calcutta'||zone==='Asia/Kolkata'?'':' That is '+format(zone)+' in '+zone+'.')
- text.value=[text.value.trim(),suggestion].filter(Boolean).join('\n\n')
+ const body=text.value.replace(/^Could we meet on [^\n]+ \(Chennai, IST\)\?(?: That is [^\n]+ in [\w/+_-]+\.)?(?:\n\n|\n|$)/gm,'').trimEnd()
+ const next=[body,suggestion].filter(Boolean).join('\n\n')
+ if(next.length>text.maxLength){
+  text.setCustomValidity('Shorten your message to make room for the meeting time.')
+  text.reportValidity()
+  text.oninput=()=>text.setCustomValidity('')
+  return
+ }
+ text.setCustomValidity('')
+ text.value=next
+ document.querySelector('#suggest').textContent='Update time in message ↗'
  text.focus()
  text.scrollTop=text.scrollHeight
 }
@@ -128,3 +170,53 @@ globe.onkeydown=e=>{
   draw()
  }
 }
+
+// Fractions of the available travel keep the clock in place across screen sizes.
+const card = globe.closest('.clockface')
+const viewport = document.documentElement
+const handle = card.querySelector('.times')
+const positionKey = 'portfolio-floating-clock'
+let position = [1, 1]
+let drag
+function moveClock(x, y) {
+  position = [x,y].map(value => Math.min(1, Math.max(0, value)))
+  card.style.setProperty('--x', position[0])
+  card.style.setProperty('--y', position[1])
+}
+function saveClock() {
+  try { localStorage.setItem(positionKey, JSON.stringify(position)) } catch {}
+}
+try {
+  const saved = JSON.parse(localStorage.getItem(positionKey))
+  if (Array.isArray(saved) && saved.length === 2 && saved.every(Number.isFinite)) moveClock(...saved)
+} catch {}
+function travel() {
+  return [Math.max(1, viewport.clientWidth - 24 - card.offsetWidth),
+          Math.max(1, viewport.clientHeight - 24 - card.offsetHeight)]
+}
+card.addEventListener('pointerdown', e => {
+  if (e.target === globe || !e.isPrimary || e.button !== 0) return
+  drag = {id:e.pointerId, x:e.clientX, y:e.clientY, origin:position}
+  card.setPointerCapture(e.pointerId)
+})
+card.addEventListener('pointermove', e => {
+  if (drag?.id !== e.pointerId) return
+  const [w,h] = travel()
+  moveClock(drag.origin[0] + (e.clientX-drag.x)/w, drag.origin[1] + (e.clientY-drag.y)/h)
+})
+card.addEventListener('lostpointercapture', e => {
+  if (drag?.id !== e.pointerId) return
+  drag = null
+  saveClock()
+})
+handle.addEventListener('keydown', e => {
+  const steps = {ArrowLeft:[-1,0], ArrowRight:[1,0], ArrowUp:[0,-1], ArrowDown:[0,1]}
+  if (e.key === 'Home') moveClock(1,1)
+  else if (Object.hasOwn(steps,e.key)) {
+    const [dx,dy] = steps[e.key]
+    const [w,h] = travel()
+    moveClock(position[0]+dx*12/w,position[1]+dy*12/h)
+  } else return
+  e.preventDefault()
+  saveClock()
+})
