@@ -185,7 +185,7 @@ try {
 }
 new ResizeObserver(()=>{canvas.width=canvas.clientWidth*Math.min(devicePixelRatio,1.5);canvas.height=canvas.clientHeight*Math.min(devicePixelRatio,1.5);draw()}).observe(canvas);
 new IntersectionObserver(([e])=>visible=e.isIntersecting).observe(canvas);
-function label(){$('#spin').textContent=(playing?'Ⅱ':'▷')+'   Drag 360° · Moons open GitHub';$('#spin').setAttribute('aria-label',playing?'Pause rotation':'Start rotation')}
+function label(){$('#spin').textContent=playing?'Ⅱ':'▷';$('#spin').setAttribute('aria-label',playing?'Pause rotation':'Start rotation')}
 label();$('#spin').onclick=()=>{playing=!playing;label()};
 $('#resetView').onclick=()=>{yaw=0;tilt=-.77;angle=.31;draw()}
 canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]};
