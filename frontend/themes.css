@@ -10,7 +10,10 @@ html[data-theme=lagoon]{
  --bg:#eefbfb;--ink:#082838;--muted:#345666;--blue:#006d79;--card:#fff;--line:#bddade;
  --shift:300deg;--glow:#00aaa324
 }
-html[data-theme=daylight]{--glow:#714dff19;--chip-shift:35deg}
+html[data-theme=daylight]{
+ --bg:#f8faff;--ink:#12151a;--muted:#525966;--blue:#244df5;--card:#ffffff;--line:#d7dfed;
+ --shift:0deg;--glow:#244df51f;--chip-shift:35deg
+}
 html[data-theme=aurora]{--chip-shift:-80deg}
 html[data-theme=ember]{--chip-shift:145deg}
 html[data-theme=lagoon]{--chip-shift:-48deg}

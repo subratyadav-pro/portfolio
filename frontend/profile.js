@@ -1,13 +1,22 @@
-﻿const stops=document.querySelectorAll('.stops a')
-function selectStop(){
- const id=location.hash.slice(1)
- if(!Array.from(stops).some(a=>a.id===id))return
+const stops=document.querySelectorAll('.stops a')
+const stopIds=new Set(Array.from(stops,a=>a.id))
+function selectStop(overrideId){
+ const id=overrideId||location.hash.slice(1)
+ if(!stopIds.has(id))return
  for(const a of stops)a.setAttribute('aria-current',String(a.id===id))
  for(const panel of document.querySelectorAll('[data-stop]'))panel.hidden=panel.dataset.stop!==id
 }
 stops[0].setAttribute('aria-current','true')
-window.addEventListener('hashchange',selectStop)
+window.addEventListener('hashchange',()=>selectStop())
 selectStop()
+
+for(const stop of stops){
+ stop.addEventListener('click',e=>{
+  e.preventDefault()
+  if(location.hash!==stop.hash)history.pushState(null,'',stop.hash)
+  selectStop(stop.id)
+ })
+}
 
 // Keep native history and keyboard focus while easing section changes.
 let scrollFrame
@@ -15,36 +24,73 @@ function stopScroll(){cancelAnimationFrame(scrollFrame)}
 for(const event of ['wheel','touchstart','keydown','popstate']){
  window.addEventListener(event,stopScroll,{passive:true})
 }
-document.addEventListener('click',event=>{
- const link=event.target.closest('header a[href^="#"],.actions a[href^="#"],.foot a[href^="#"]')
- if(!link || event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)return
- const target=document.getElementById(link.hash.slice(1))
- if(!target)return
- event.preventDefault()
+function navigateToSection(hash){
+ const id=hash.slice(1)
+ const isStop=stopIds.has(id)
+ const target=document.getElementById(isStop?'about':id)
+ if(!target)return false
  stopScroll()
- if(location.hash!==link.hash)history.pushState(null,'',link.hash)
- selectStop()
+ if(location.hash!==hash)history.pushState(null,'',hash)
+ if(isStop)selectStop(id)
  if(target.tabIndex<0 && !target.hasAttribute('tabindex'))target.tabIndex=-1
  target.focus({preventScroll:true})
  const start=window.scrollY
  const end=Math.max(0,Math.min(start+target.getBoundingClientRect().top-24,document.documentElement.scrollHeight-innerHeight))
- const duration=matchMedia('(prefers-reduced-motion: reduce)').matches?0:Math.min(950,480+Math.abs(end-start)*.18)
+ const distance=Math.abs(end-start)
+ const duration=matchMedia('(prefers-reduced-motion: reduce)').matches||distance<2?0:Math.min(1150,560+distance*.22)
  const begin=performance.now()
+ const ease=t=>t<.5?8*t*t*t*t:1-Math.pow(-2*t+2,4)/2
  function step(now){
   const t=duration?Math.min(1,Math.max(0,(now-begin)/duration)):1
-  window.scrollTo({top:start+(end-start)*t*t*(3-2*t),behavior:'instant'})
+  window.scrollTo({top:start+(end-start)*ease(t),behavior:'instant'})
   if(t<1)scrollFrame=requestAnimationFrame(step)
  }
  step(begin)
+ return true
+}
+document.addEventListener('portfolio:navigate',e=>{
+ if(typeof e.detail==='string')navigateToSection(e.detail)
+})
+document.addEventListener('click',event=>{
+ const link=event.target.closest('header a[href^="#"],.actions a[href^="#"],.foot a[href^="#"]')
+ if(!link || event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)return
+ if(navigateToSection(link.hash))event.preventDefault()
 })
 
+let lastDraft=''
+const feedback=document.querySelector('#letter-feedback')
+const status=document.querySelector('#letter-status')
+const copyBtn=document.querySelector('#letter-copy')
 document.querySelector('#letter').onsubmit=e=>{
  e.preventDefault()
  const data=new FormData(e.currentTarget)
+ const mailLink=document.querySelector('[data-link=email]')
+ const href=mailLink?.getAttribute('href')||''
+ if(!href.startsWith('mailto:')){
+  status.textContent='Direct email address is not configured yet.'
+  copyBtn.hidden=true
+  feedback.hidden=false
+  return
+ }
+ const emailAddr=href.slice(7)
  const subject='Portfolio enquiry from '+data.get('sender')
  const body=data.get('note')+'\n\n'+data.get('sender')+'\n'+data.get('reply')
- location.href=document.querySelector('[data-link=email]').href+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body)
+ lastDraft=`To: ${emailAddr}\nSubject: ${subject}\n\n${body}`
+ status.textContent='Opening your email app. If nothing opens, copy the message or email '+emailAddr+'.'
+ copyBtn.textContent='Copy message'
+ copyBtn.hidden=false
+ feedback.hidden=false
+ location.href=href+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body)
 }
+copyBtn?.addEventListener('click',async()=>{
+ if(!lastDraft)return
+ try{
+  await navigator.clipboard.writeText(lastDraft)
+  copyBtn.textContent='Copied ✓'
+ }catch{
+  copyBtn.textContent='Copy unavailable'
+ }
+})
 
 const globe=document.querySelector('#globe'),ctx=globe.getContext('2d')
 const button=document.querySelector('#motion')
@@ -104,11 +150,14 @@ function draw(){
 }
 function sync(){
  clearInterval(frame)
- button.textContent=running?'Pause globe':'Rotate globe'
- if(visible&&running)frame=setInterval(()=>{rotation+=.012;draw()},50)
+ button.textContent=running?'Pause':'Play'
+ button.setAttribute('aria-label',running?'Pause globe':'Rotate globe')
+ button.setAttribute('aria-pressed',String(!running))
+ if(visible&&running&&!document.hidden)frame=setInterval(()=>{rotation+=.012;draw()},50)
 }
 button.onclick=()=>{running=!running;sync()}
 new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()}).observe(globe)
+document.addEventListener('visibilitychange',sync)
 draw()
 
 
@@ -132,13 +181,20 @@ when.oninput=()=>{
  selected=+when.value?new Date((Math.floor(Date.now()/900000)+Number(when.value))*900000):null
  updateClock()
 }
-document.querySelector('#now').onclick=()=>{when.value=0;when.oninput()}
-document.querySelector('#suggest').onclick=()=>{
+const suggestBtn=document.querySelector('#suggest')
+const meetingPattern=/^Could we meet on [^\n]+ \(Chennai, IST\)\?(?: That is [^\n]+ in [\w/+_-]+\.)?(?:\n\n|\n|$)/gm
+document.querySelector('#now').onclick=()=>{
+ when.value=0;when.oninput()
+ if(!meetingPattern.test(document.querySelector('#letter textarea').value)){
+  suggestBtn.textContent='Add time to message ↗'
+ }
+}
+suggestBtn.onclick=()=>{
  const date=selected??new Date()
  const format=timeZone=>date.toLocaleString('en-US',{timeZone,dateStyle:'medium',timeStyle:'short'})
  const text=document.querySelector('#letter textarea')
  const suggestion='Could we meet on '+format('Asia/Kolkata')+' (Chennai, IST)?'+(zone==='Asia/Calcutta'||zone==='Asia/Kolkata'?'':' That is '+format(zone)+' in '+zone+'.')
- const body=text.value.replace(/^Could we meet on [^\n]+ \(Chennai, IST\)\?(?: That is [^\n]+ in [\w/+_-]+\.)?(?:\n\n|\n|$)/gm,'').trimEnd()
+ const body=text.value.replace(meetingPattern,'').trimEnd()
  const next=[body,suggestion].filter(Boolean).join('\n\n')
  if(next.length>text.maxLength){
   text.setCustomValidity('Shorten your message to make room for the meeting time.')
@@ -148,7 +204,7 @@ document.querySelector('#suggest').onclick=()=>{
  }
  text.setCustomValidity('')
  text.value=next
- document.querySelector('#suggest').textContent='Update time in message ↗'
+ suggestBtn.textContent='Update time in message ↗'
  text.focus()
  text.scrollTop=text.scrollHeight
 }
@@ -195,7 +251,7 @@ function travel() {
           Math.max(1, viewport.clientHeight - 24 - card.offsetHeight)]
 }
 card.addEventListener('pointerdown', e => {
-  if (e.target === globe || !e.isPrimary || e.button !== 0) return
+  if (e.target === globe || e.target.closest('button') || !e.isPrimary || e.button !== 0) return
   drag = {id:e.pointerId, x:e.clientX, y:e.clientY, origin:position}
   card.setPointerCapture(e.pointerId)
 })

@@ -1,4 +1,4 @@
-﻿import {WebGLRenderer,Scene,OrthographicCamera,Group,Mesh,SphereGeometry,
+import {WebGLRenderer,Scene,OrthographicCamera,Group,Mesh,SphereGeometry,
   ShaderMaterial,RingGeometry,DoubleSide,MeshStandardMaterial,DirectionalLight,AmbientLight} from 'three'
 
 // Layered 3D noise keeps the cloud belts continuous across the sphere seam.
@@ -96,9 +96,15 @@ export function setup(canvas,orbit){
     })
   }
   canvas.dataset.renderer='webgl'
+  canvas.addEventListener('webglcontextlost',e=>e.preventDefault())
+  let lastW=0,lastH=0
   return (angle,tilt,roll,yaw)=>{
     const {width:w,height:h}=canvas
-    renderer.setViewport(0,0,w,h)
+    if(!w||!h)return
+    if(w!==lastW||h!==lastH){
+      renderer.setSize(w,h,false)
+      lastW=w;lastH=h
+    }
     const v=2.12*h/w
     Object.assign(camera,{left:-2.12,right:2.12,top:v,bottom:-v})
     camera.updateProjectionMatrix()

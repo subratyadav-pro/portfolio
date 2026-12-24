@@ -1,4 +1,4 @@
-﻿import './themes.css'
+import './themes.css'
 
 const themes = [
   ['Cosmos','Violet on deep space','#a78bfa','M12 3a9 9 0 1 0 9 9 9 9 0 0 0-9-9ZM4 13C-6 24 26 10 22 6L18 6'],
@@ -30,6 +30,51 @@ const items = themes.map(([name, description, accent, path]) => {
   return item
 })
 
+const iconLink = document.querySelector('link[rel="icon"]')
+const iconSource = iconLink?.href
+const iconCache = new Map()
+let iconImage
+
+function drawFavicon(shift) {
+  if (!iconLink || !iconImage) return
+  if (iconCache.has(shift)) {
+    iconLink.href = iconCache.get(shift)
+    return
+  }
+  const size = 64
+  const c = document.createElement('canvas')
+  c.width = size
+  c.height = size
+  const ctx = c.getContext('2d')
+  if (!ctx) return
+  ctx.beginPath()
+  ctx.arc(size / 2, size / 2, size / 2 - 1, 0, Math.PI * 2)
+  ctx.clip()
+  ctx.filter = `hue-rotate(${shift}) saturate(1.25)`
+  const drawSize = size * 1.28
+  const offset = (size - drawSize) / 2
+  ctx.drawImage(iconImage, offset, offset, drawSize, drawSize)
+  const url = c.toDataURL('image/png')
+  iconCache.set(shift, url)
+  iconLink.href = url
+}
+
+function updateFavicon() {
+  if (!iconLink || !iconSource) return
+  const shift = getComputedStyle(root).getPropertyValue('--chip-shift').trim() || '0deg'
+  if (iconImage) {
+    drawFavicon(shift)
+    return
+  }
+  const img = new Image()
+  img.onload = () => {
+    iconImage = img
+    const currentShift = getComputedStyle(root).getPropertyValue('--chip-shift').trim() || '0deg'
+    drawFavicon(currentShift)
+  }
+  img.src = iconSource
+}
+
 function applyTheme(item) {
   const dark = !['daylight','lagoon','sakura','dune'].includes(item.value)
   root.dataset.theme = item.value
@@ -39,6 +84,7 @@ function applyTheme(item) {
   trigger.firstElementChild.textContent = name
   trigger.setAttribute('aria-label', 'Choose theme, current theme ' + name)
   items.forEach(button => button.setAttribute('aria-pressed', button === item))
+  requestAnimationFrame(updateFavicon)
 }
 let saved
 try { saved = localStorage.getItem('portfolio-theme') } catch {}

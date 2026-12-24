@@ -1,4 +1,4 @@
-﻿// Existing repositories outside the original five stay out of the showcase.
+// Existing repositories outside the original five stay out of the showcase.
 const excluded = new Set(['portfolio','step_2nd_year','helloapp','oopsbannerb1p11',
   'math-iitkgp-resources','daytona','rock-paper-and-scissors'])
 
@@ -17,17 +17,19 @@ export async function publicProjects(curated){
     if(!response.ok)throw new Error('GitHub '+response.status)
     const batch=await response.json()
     for(const repo of batch){
-      if(repo.private!==false || repo.owner?.login?.toLowerCase()!=='subratyadav-pro')continue
+      if(repo.private!==false || repo.fork || repo.owner?.login?.toLowerCase()!=='subratyadav-pro')continue
       if(!/^[a-z0-9_.-]+$/i.test(repo.name)||excluded.has(repo.name.toLowerCase()))continue
       repos.set(repo.name,repo)
     }
     if(batch.length<100)break
   }
-  const result=curated.map(([name,about,stack,live])=>{
+  const result=[]
+  for(const [name,about,stack,live] of curated){
     const repo=repos.get(name)
+    if(!repo)continue
     repos.delete(name)
-    return [name,about,stack,website(repo?.homepage)||live,repo?.size]
-  })
+    result.push([name,about,stack,website(repo.homepage)||live,repo.size])
+  }
   for(const repo of repos.values()){
     const stack=[repo.language,...(repo.topics||[]).slice(0,4)].filter(Boolean).join(' · ')
     result.push([repo.name,repo.description||'Browse the source and project notes on GitHub.',
